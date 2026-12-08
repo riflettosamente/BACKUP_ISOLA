@@ -1,0 +1,660 @@
+"""
+isola_conversazione.py — Motore conversazionale di Isola CustomTkinter
+version: 0.4.0
+
+Gestisce il turno di chat: prompt DNA + storia da SQLite + chiamata a
+Gemma + salvataggio del turno in SQLite.
+
+DIPENDENZE (architettura v1.6.0, fase 0 del grafo):
+    isola_llm.py      TUTTE le richieste a Gemma. Nessuna chiamata
+                      diretta a LM Studio da qui.
+    isola_memoria.py  fonte autorevole della cronologia (SQLite).
+
+CARICAMENTO DEI PROMPT — soluzione B (decisione O1):
+    loader INDIPENDENTE, senza filtri di prefisso ne' di nome.
+    Carica TUTTI i file .txt di prompts/ (oggi 6, domani N).
+    Non usa DNA_PROMPT_PREFIXES: quel filtro resta nel motore
+    cognitivo originale (file vietato) e verra' aggirato in fase 4
+    con l'override di load_dna().
+    I prompt originali di systemprompt/ NON vengono letti, copiati
+    ne' modificati: prompts/ e' gia' stato preparato a mano.
+
+PROIEZIONE DELLA CRONOLOGIA — DISATTIVATA DI DEFAULT (O3):
+    isola_conversazione.txt e' ancora scritto da OWUI Function.
+    Questo modulo NON lo tocca finche' la proiezione non viene
+    attivata esplicitamente con attiva_proiezione(), da chiamare
+    SOLO dopo una migrazione controllata.
+    Nessuna scrittura automatica del .txt.
+
+PERCORSI
+    prompts   F:\\OPEN WebUI\\data\\uploads\\prompts
+    database  F:\\OPEN WebUI\\data\\uploads\\memoria\\isola.db
+
+FASE 3 del progetto Isola CustomTkinter.
+Vedere ANALISI_riutilizzo_cervello.txt v1.6.0, sez. 14 (fase 3).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+from isola_llm import IsolaLLM, PRIORITA_CHAT
+from isola_memoria import DEFAULT_UPLOADS, Memoria
+
+# Massimo numero di chiamate a strumenti dentro un singolo turno.
+# Serve a impedire un loop infinito se il modello continua a chiamare
+# strumenti invece di rispondere.
+MAX_GIRI_STRUMENTI = 4
+
+LOGGER = logging.getLogger("isola.conversazione")
+
+# --- AUDIT DEGLI STRUMENTI (isola_tool_audit.jsonl) ---
+# Chiavi mai registrate: contenuti, credenziali, immagini grezze.
+_AUDIT_SENSIBILI = ("key", "token", "password", "secret", "authorization",
+                    "base64", "content", "prompt", "system")
+_AUDIT_LUNGO = 120       # massimo caratteri per un argomento testuale
+_AUDIT_FILE = "isola_tool_audit.jsonl"
+
+
+def _argomenti_sicuri(argomenti: Any) -> dict:
+    """Argomenti della chiamata, senza dati sensibili e senza corpi lunghi.
+
+    Servono per DIPINGERE l'esecuzione (quale strumento, con che parametri),
+    non per conservare il contenuto: i valori lunghi vengono troncati e le
+    chiavi sensibili omesse.
+    """
+    if not isinstance(argomenti, dict):
+        return {}
+    fuori: dict[str, Any] = {}
+    for chiave, valore in argomenti.items():
+        nome = str(chiave)
+        if any(t in nome.casefold() for t in _AUDIT_SENSIBILI):
+            fuori[nome] = "<omesso>"
+            continue
+        if isinstance(valore, (int, float, bool)) or valore is None:
+            fuori[nome] = valore
+        elif isinstance(valore, str):
+            fuori[nome] = (valore if len(valore) <= _AUDIT_LUNGO
+                           else valore[:_AUDIT_LUNGO] + "…")
+        elif isinstance(valore, (list, tuple)):
+            fuori[nome] = f"[{len(valore)} elementi]"
+        elif isinstance(valore, dict):
+            chiavi = ", ".join(str(k) for k in list(valore)[:6])
+            fuori[nome] = "{" + chiavi + ("…}" if len(valore) > 6 else "}")
+        else:
+            fuori[nome] = type(valore).__name__
+    return fuori
+
+# ------------------------------------------------------------------
+# Prompts
+# ------------------------------------------------------------------
+DEFAULT_PROMPTS_DIR = DEFAULT_UPLOADS / "prompts"
+
+# Stesso separatore del filter di OWUI (separator_template vuoto):
+# il system prompt risulta identico a quello che OWUI iniettava.
+SEPARATORE_PROMPT = "\n\n---\n\n"
+
+# ------------------------------------------------------------------
+# Parametri di campionamento. Specchio di
+# 01_owui_prompt_identita_e_voce.txt ("Parametri di Calcolo"):
+#   Temperature 0.80 (equilibrio) / 0.1 (precisione assoluta)
+#   Top-K 40 · Top-P 0.92 · Min-P 0.08
+# Qui si usa 0.80: e' il valore di chat, non quello dell'interprete.
+# ------------------------------------------------------------------
+TEMPERATURA_CHAT = 0.80
+TOP_K = 40
+TOP_P = 0.92
+MIN_P = 0.08
+MAX_TOKENS = 1024
+
+# Quante battute precedenti tornano al modello.
+DEFAULT_STORIA = 20
+
+
+def _ruolo_per_llm(ruolo: str) -> str:
+    """Memoria -> ruolo OpenAI-compatible."""
+    if ruolo == "emi":
+        return "user"
+    if ruolo == "isola":
+        return "assistant"
+    if ruolo == "system":
+        return "system"
+    return "user"
+
+
+def carica_prompt_da(cartella: Path | str) -> dict:
+    """Legge TUTTI i .txt di `cartella`. NESSUN filtro di prefisso
+    o di nome (decisione O1).
+
+    E' l'unica definizione di "tutti i file .txt" del progetto:
+    la usano sia isola_conversazione (chat) sia isola_cognizione
+    (DNA del motore, load_dna), cosi' i due motori caricano lo
+    STESSO insieme di prompt senza duplicare la logica.
+
+    Ritorna {"testo", "file", "errore"}.
+    """
+    cartella = Path(cartella)
+    esito: dict[str, Any] = {"testo": "", "file": [], "errore": ""}
+
+    if not cartella.exists() or not cartella.is_dir():
+        esito["errore"] = f"cartella assente: {cartella}"
+        return esito
+
+    # TUTTI i .txt, ordinati per nome. Nessun filtro per prefisso.
+    file = sorted(
+        (p for p in cartella.iterdir()
+         if p.is_file() and p.suffix.lower() == ".txt"),
+        key=lambda p: p.name.lower(),
+    )
+    if not file:
+        esito["errore"] = f"nessun file .txt in {cartella}"
+        return esito
+
+    pezzi: list[str] = []
+    for percorso in file:
+        try:
+            testo = percorso.read_text(encoding="utf-8").strip()
+        except UnicodeDecodeError:
+            # stesso fallback del filter di OWUI
+            testo = percorso.read_text(
+                encoding="cp1252", errors="replace"
+            ).strip()
+        except OSError as errore:
+            LOGGER.warning("Prompt illeggibile %s: %s", percorso.name, errore)
+            continue
+        if not testo:
+            continue
+        if not pezzi:
+            pezzi.append(testo)
+        else:
+            pezzi.append(SEPARATORE_PROMPT + testo)
+        esito["file"].append(percorso.name)
+
+    if not pezzi:
+        esito["errore"] = f"tutti i .txt di {cartella} sono vuoti"
+        return esito
+
+    esito["testo"] = "".join(pezzi)
+    return esito
+
+
+class Conversazione:
+    """Turno di chat. Nessuna scrittura automatica del .txt."""
+
+    def __init__(
+        self,
+        uploads_dir: Path | str = DEFAULT_UPLOADS,
+        prompts_dir: Optional[Path | str] = None,
+        llm: Optional[IsolaLLM] = None,
+        memoria: Optional[Memoria] = None,
+        max_storia: int = DEFAULT_STORIA,
+        proiezione_attiva: bool = False,
+    ) -> None:
+        self.uploads = Path(uploads_dir)
+        self.prompts_dir = Path(prompts_dir) if prompts_dir else (
+            self.uploads / "prompts"
+        )
+        # Dipendenze: se non date, vengono create (comodo per i test
+        # e per la shell, che puo' comunque passarle esplicite).
+        self.llm = llm if llm is not None else IsolaLLM()
+        self.memoria = memoria if memoria is not None else Memoria(
+            uploads_dir=self.uploads
+        )
+        self.max_storia = int(max_storia)
+
+        # O3: disattivata di default. OWUI Function scrive ancora il file.
+        self._proiezione_attiva = bool(proiezione_attiva)
+
+        # Registro degli strumenti esposti al modello. VUOTO di default:
+        # finche' nessuno registra uno strumento, il payload non contiene
+        # "tools" e il turno resta identico a prima (nessuna regressione).
+        self.strumenti: dict[str, dict] = {}
+
+        self._prompt_cache: Optional[dict] = None
+
+    # ---------------- lifecycle ----------------
+    def apri(self) -> "Conversazione":
+        self.memoria.apri()
+        return self
+
+    def chiudi(self) -> None:
+        self.memoria.chiudi()
+
+    def __enter__(self) -> "Conversazione":
+        return self.apri()
+
+    def __exit__(self, *exc: Any) -> None:
+        self.chiudi()
+
+    # ------------------------------------------------------------------
+    # Loader dei prompt — SOLUZIONE B: nessun filtro
+    # ------------------------------------------------------------------
+    def carica_prompt(self, forza: bool = False) -> dict:
+        """Legge TUTTI i .txt di prompts/. Nessun prefisso, nessun nome.
+
+        Delegato a carica_prompt_da(): e' lo stesso caricatore che
+        usa isola_cognizione.load_dna(), cosi' chat e motore
+        cognitivo caricano lo STESSO insieme di prompt.
+        """
+        if self._prompt_cache is None or forza:
+            self._prompt_cache = carica_prompt_da(self.prompts_dir)
+        return self._prompt_cache
+
+    def system_prompt(self) -> str:
+        """System prompt + DOVE SI TROVA Isola (ed Emi).
+
+        isola_stato_corporeo.txt e' stato progettato apposta per questo:
+        senza, in chat Isola non sa in quale stanza sia ne' dove sia Emi,
+        e la domanda "dove siamo?" resta senza dati. La posizione non sta
+        nel DNA perche' cambia: entra qui, a ogni turno.
+        """
+        base = str(self.carica_prompt().get("testo") or "")
+        dove = self._stato_corporeo()
+        if not dove:
+            return base           # file assente: nessuna posizione inventata
+        return f"{base}\n\n[Dove sei]: {dove}"
+
+    def _stato_corporeo(self) -> str:
+        """Le DUE posizioni, dal file progettato apposta.
+
+        Si estraggono solo le due frasi di posizione: il resto del file
+        (lo stato delle azioni) puo' essere stale e non serve qui.
+        File assente o incompleto -> "": la posizione non si inventa.
+        """
+        try:
+            testo = (self.uploads / "isola_stato_corporeo.txt").read_text(
+                encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+        isola = re.search(r"Isola si trova in ([^.]+)\.", testo)
+        emi = re.search(r"Emi si trova in ([^.]+)\.", testo)
+        if not isola or not emi:
+            return ""
+        return (f"Isola si trova in {isola.group(1).strip()}. "
+                f"Emi si trova in {emi.group(1).strip()}.")
+
+    # ------------------------------------------------------------------
+    # STRUMENTI — il ciclo di function calling
+    # ------------------------------------------------------------------
+    def registra_strumento(
+        self,
+        nome: str,
+        descrizione: str,
+        parametri: dict,
+        handler: Callable[..., Any],
+    ) -> None:
+        """Espone uno strumento al modello.
+
+        parametri: le "properties" dello schema JSON (il tipo e' sempre
+                   object, lo costruiamo noi).
+        handler:   callable(**argomenti) -> str. Puo' essere anche
+                   async: viene eseguito con asyncio.run.
+        """
+        self.strumenti[nome] = {
+            "schema": {
+                "type": "function",
+                "function": {
+                    "name": nome,
+                    "description": descrizione,
+                    "parameters": {
+                        "type": "object",
+                        "properties": parametri or {},
+                    },
+                },
+            },
+            "handler": handler,
+        }
+
+    def _elenco_strumenti(self) -> Optional[list]:
+        """Il campo "tools" del payload, o None se non ce ne sono."""
+        if not self.strumenti:
+            return None
+        return [s["schema"] for s in self.strumenti.values()]
+
+    def esegui_strumento(self, nome: str, argomenti: dict) -> str:
+        """Chiama uno strumento e ritorna SEMPRE una stringa.
+
+        Il protocollo tool-calling vuole che il risultato sia testo:
+        un errore diventa una stringa di errore, mai un'eccezione,
+        cosi' il turno continua invece di morire.
+
+        AUDIT: qui si registra ogni esecuzione EFFETTIVA in
+        isola_tool_audit.jsonl (data, strumento, argomenti senza dati
+        sensibili, esito, durata). Si registrano anche gli strumenti
+        non registrati (esito MISSING), distinti dalle esecuzioni
+        fallite (ERROR): il registro documenta cio' che e' stato
+        davvero eseguito, non cio' che Isola ha dichiarato.
+        Il comportamento di ritorno NON cambia.
+        """
+        inizio = time.perf_counter()
+        voce = self.strumenti.get(nome)
+        if voce is None:
+            # strumento inesistente o non disponibile: DISTINTO da un
+            #'esecuzione fallita (non e' mai partito)
+            self._registra_audit(nome, argomenti, "MISSING",
+                                 "strumento non registrato", inizio)
+            return json.dumps({"errore": f"strumento sconosciuto: {nome}"})
+        try:
+            handler = voce["handler"]
+            risultato = handler(**(argomenti or {}))
+            if hasattr(risultato, "__await__"):
+                # handler async: il turno e' sincrono, lo eseguiamo qui
+                import asyncio
+
+                risultato = asyncio.run(risultato)
+            if not isinstance(risultato, str):
+                risultato = json.dumps(risultato, ensure_ascii=False)
+            self._registra_audit(nome, argomenti, "SUCCESS", "", inizio)
+            return risultato
+        except Exception as errore:  # noqa: BLE001 — mai far morire il turno
+            LOGGER.exception("Strumento %s fallito", nome)
+            self._registra_audit(nome, argomenti, "ERROR",
+                                 f"{type(errore).__name__}: {errore}", inizio)
+            return json.dumps({"errore": f"{type(errore).__name__}: {errore}"})
+
+    def _registra_audit(self, nome: str, argomenti: Any, esito: str,
+                        dettaglio: str, inizio: float) -> None:
+        """Riga in isola_tool_audit.jsonl. Mai bloccante.
+
+        esito: SUCCESS (eseguito) | ERROR (eseguito e fallito) |
+               MISSING (strumento non registrato: non e' mai partito)
+        ms: durata dell'esecuzione, in millisecondi.
+        """
+        try:
+            riga = {
+                "ts": datetime.now().isoformat(timespec="seconds"),
+                "strumento": str(nome or ""),
+                "argomenti": _argomenti_sicuri(argomenti),
+                "esito": str(esito),
+                "ms": int((time.perf_counter() - inizio) * 1000),
+                "dettaglio": str(dettaglio or "")[:200],
+            }
+            percorso = Path(self.uploads) / _AUDIT_FILE
+            percorso.parent.mkdir(parents=True, exist_ok=True)
+            with open(percorso, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(riga, ensure_ascii=False) + "\n")
+        except Exception:  # noqa: BLE001 — l'audit non interrompe il turno
+            LOGGER.debug("audit strumenti non scritto", exc_info=True)
+
+    # ------------------------------------------------------------------
+    # Storia da SQLite (fonte autorevole)
+    # ------------------------------------------------------------------
+    def storia(self, limite: Optional[int] = None) -> list[dict]:
+        """Ultime battute in formato OpenAI-compatible."""
+        n = self.max_storia if limite is None else int(limite)
+        record = self.memoria.messaggi()
+        if n > 0:
+            record = record[-n:]
+        return [
+            {"role": _ruolo_per_llm(r["ruolo"]), "content": r["testo"]}
+            for r in record
+            if r["ruolo"] in ("emi", "isola")
+        ]
+
+    # ------------------------------------------------------------------
+    # Turno di chat
+    # ------------------------------------------------------------------
+    def rispondi(
+        self,
+        testo_utente: str,
+        cancel_check: Optional[Callable[[], bool]] = None,
+        data: Optional[str] = None,
+        origine: str = "chat",
+    ) -> dict[str, Any]:
+        """Un turno completo: salva il messaggio di Emi, chiede a Gemma,
+        salva la risposta di Isola.
+
+        NON scrive isola_conversazione.txt: quella scrittura avviene
+        solo se la proiezione e' stata attivata esplicitamente
+        (vedi attiva_proiezione()).
+        """
+        out: dict[str, Any] = {
+            "eseguito": False,
+            "motivo": "",
+            "risposta": "",
+            "prompt_file": 0,
+            "storia": 0,
+        }
+
+        testo = (testo_utente or "").strip()
+        if not testo:
+            out["motivo"] = "messaggio vuoto"
+            return out
+
+        prompt = self.carica_prompt()
+        if not prompt["testo"]:
+            out["motivo"] = f"prompt non disponibile: {prompt['errore']}"
+            return out
+        out["prompt_file"] = len(prompt["file"])
+
+        # 1. il messaggio di Emi entra PRIMA, cosi' la storia inviata
+        #    al modello lo include.
+        self.memoria.aggiungi(
+            ts=data or _timestamp(), label="Utente", testo=testo,
+            origine=origine, riga=None,
+        )
+
+        # 2. costruzione del payload. Il system prompt e' SEMPRE
+        #    in testa, come faceva il filter di OWUI.
+        storia = self.storia()
+        out["storia"] = len(storia)
+        messaggi = [
+            {"role": "system", "content": self.system_prompt()}
+        ] + storia
+
+        strumenti = self._elenco_strumenti()
+        usa_strumenti = bool(strumenti)
+
+        payload: dict[str, Any] = {
+            "model": self.llm.model,
+            "messages": messaggi,
+            "temperature": TEMPERATURA_CHAT,
+            "top_k": TOP_K,
+            "top_p": TOP_P,
+            "min_p": MIN_P,
+            "max_tokens": MAX_TOKENS,
+            # Con gli strumenti si risponde SENZA streaming: i
+            # tool_calls con lo streaming arrivano a pezzi e si
+            # perdono. Senza strumenti il comportamento resta
+            # identico a quello di prima.
+            "stream": not usa_strumenti,
+        }
+        if usa_strumenti:
+            payload["tools"] = strumenti
+
+        # 3. UNA sola chiamata per giro, tramite il gestore unico.
+        #    Con gli strumenti il turno puo' ripetere: il modello
+        #    chiama, noi eseguiamo, poi chiediamo la risposta finale.
+        esito = None
+        contenuto = ""
+        giri_strumenti = 0
+        tentativi = 0
+        while tentativi <= MAX_GIRI_STRUMENTI + 1:
+            tentativi += 1
+            esito = self.llm.esegui(
+                payload, PRIORITA_CHAT,
+                stream=payload["stream"], cancel_check=cancel_check,
+            )
+            if not esito:
+                out["motivo"] = (
+                    "nessuna risposta dal modello (annullata, "
+                    "irraggiungibile o errore)"
+                )
+                return out
+
+            messaggio = esito.get("message") or {}
+            richieste = messaggio.get("tool_calls") or []
+
+            if not richieste:
+                # risposta finale in testo
+                contenuto = (messaggio.get("content") or "").strip()
+                break
+
+            # --- il modello ha chiamato uno strumento ---
+            giri_strumenti += 1
+            out["strumenti"] = out.get("strumenti", 0) + len(richieste)
+            messaggi.append({
+                "role": "assistant",
+                "content": messaggio.get("content") or "",
+                "tool_calls": richieste,
+            })
+            for richiesta in richieste:
+                funzione = richiesta.get("function") or {}
+                nome = funzione.get("name") or ""
+                try:
+                    argomenti = json.loads(funzione.get("arguments") or "{}")
+                except (json.JSONDecodeError, TypeError):
+                    argomenti = {}
+                risultato = self.esegui_strumento(nome, argomenti)
+                messaggi.append({
+                    "role": "tool",
+                    "tool_call_id": richiesta.get("id") or "",
+                    "name": nome,
+                    "content": risultato,
+                })
+            payload["messages"] = messaggi
+
+            if giri_strumenti >= MAX_GIRI_STRUMENTI:
+                # Troppe chiamate: si ritira il permesso. La prossima
+                # risposta non potra' piu' chiamare strumenti e dovra'
+                # essere testo.
+                payload.pop("tools", None)
+                payload["stream"] = True
+                LOGGER.warning(
+                    "Turno con %d chiamate a strumenti: limite raggiunto",
+                    giri_strumenti,
+                )
+
+        else:
+            out["motivo"] = "risposta vuota (turno non concluso)"
+            return out
+
+        if not contenuto:
+            out["motivo"] = "risposta vuota"
+            return out
+
+        # 4. la risposta di Isola entra nello storico.
+        self.memoria.aggiungi(
+            ts=_timestamp(), label="Isola", testo=contenuto,
+            origine=origine, riga=None,
+        )
+
+        out.update({
+            "eseguito": True,
+            "risposta": contenuto,
+            "finish_reason": esito.get("finish_reason"),
+        })
+
+        # 5. proiezione: SOLO se attivata esplicitamente.
+        if self._proiezione_attiva:
+            out["proiezione"] = self.memoria.rigenera_proiezione()
+
+        return out
+
+    # ------------------------------------------------------------------
+    # Proiezione — disponibile, MAI attivata di default (O3)
+    # ------------------------------------------------------------------
+    @property
+    def proiezione_attiva(self) -> bool:
+        return self._proiezione_attiva
+
+    def attiva_proiezione(self) -> None:
+        """Da chiamare SOLO dopo la migrazione controllata.
+
+        Finche' OWUI Function scrive ancora isola_conversazione.txt,
+        attivare la proiezione significherebbe due scritture in
+        conflitto (append della Function contro riscrittura nostra).
+        """
+        self._proiezione_attiva = True
+        LOGGER.warning(
+            "Proiezione ATTIVATA: questo modulo scrivera' %s",
+            self.memoria.proiezione_path,
+        )
+
+    def disattiva_proiezione(self) -> None:
+        self._proiezione_attiva = False
+
+    def rigenera_proiezione(self) -> dict:
+        """Riscrive il .txt. Rifiuta se la proiezione non e' attiva."""
+        if not self._proiezione_attiva:
+            return {
+                "eseguito": False,
+                "motivo": (
+                    "proiezione NON attivata: isola_conversazione.txt "
+                    "e' ancora scritto da OWUI Function. Chiamare "
+                    "attiva_proiezione() dopo la migrazione controllata."
+                ),
+            }
+        return self.memoria.rigenera_proiezione()
+
+    # ------------------------------------------------------------------
+    # Diagnostica (nessun testo di conversazione)
+    # ------------------------------------------------------------------
+    def verifica_prompt(self) -> dict:
+        """Quanti .txt carica il loader. Serve per O2 (copiatura)."""
+        prompt = self.carica_prompt(forza=True)
+        return {
+            "cartella": str(self.prompts_dir),
+            "esiste": self.prompts_dir.exists(),
+            "file": list(prompt["file"]),
+            "n_file": len(prompt["file"]),
+            "caratteri": len(prompt["testo"]),
+            "errore": prompt["errore"],
+        }
+
+    def stato(self) -> dict:
+        prompt = self.carica_prompt()
+        return {
+            "prompts": str(self.prompts_dir),
+            "prompt_file": len(prompt["file"]),
+            "prompt_caratteri": len(prompt["testo"]),
+            "prompt_errore": prompt["errore"],
+            "memoria": self.memoria.rapporto(),
+            "proiezione_attiva": self._proiezione_attiva,
+            "modello": self.llm.model,
+            "url_llm": self.llm.url,
+        }
+
+
+def _timestamp() -> str:
+    from datetime import datetime
+
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+# ------------------------------------------------------------------
+# CLI minima per il controllo rapido (nessun testo di conversazione)
+# ------------------------------------------------------------------
+def main(argv: list[str]) -> int:
+    uploads = Path(argv[1]) if len(argv) > 1 else DEFAULT_UPLOADS
+    with Conversazione(uploads_dir=uploads) as conv:
+        st = conv.stato()
+        ver = conv.verifica_prompt()
+        print("=" * 60)
+        print("ISOLA CONVERSAZIONE — stato (nessun testo mostrato)")
+        print("=" * 60)
+        print(f"prompts dir        : {st['prompts']}")
+        print(f"file .txt caricati : {st['prompt_file']}")
+        print(f"caratteri prompt   : {st['prompt_caratteri']}")
+        for nome in ver["file"]:
+            print(f"   - {nome}")
+        if st["prompt_errore"]:
+            print(f"ERRORE             : {st['prompt_errore']}")
+        print(f"modello            : {st['modello']}")
+        print(f"llm                : {st['url_llm']}")
+        print(f"messaggi in SQLite : {st['memoria']['messaggi']['totale']}")
+        print(f"proiezione ATTIVA  : {st['proiezione_attiva']}")
+        print("=" * 60)
+    return 0 if st["prompt_file"] else 2
+
+
+if __name__ == "__main__":
+    import sys
+
+    raise SystemExit(main(sys.argv))
