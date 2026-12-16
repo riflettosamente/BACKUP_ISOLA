@@ -1,6 +1,6 @@
 """
 isola_conversazione.py — Motore conversazionale di Isola CustomTkinter
-version: 0.4.0
+version: 0.4.6
 
 Gestisce il turno di chat: prompt DNA + storia da SQLite + chiamata a
 Gemma + salvataggio del turno in SQLite.
@@ -216,6 +216,10 @@ class Conversazione:
         # "tools" e il turno resta identico a prima (nessuna regressione).
         self.strumenti: dict[str, dict] = {}
 
+        # Il Controllore collega qui una vista verificabile del motore
+        # azioni. La chat non deve dedurre l'esecuzione dal solo dialogo.
+        self.fonte_azioni: Optional[Callable[[], str]] = None
+
         self._prompt_cache: Optional[dict] = None
 
     # ---------------- lifecycle ----------------
@@ -247,25 +251,93 @@ class Conversazione:
         return self._prompt_cache
 
     def system_prompt(self) -> str:
-        """System prompt + DOVE SI TROVA Isola (ed Emi).
+        """System prompt + posizione di Isola + presenza locale verificata.
 
-        isola_stato_corporeo.txt e' stato progettato apposta per questo:
-        senza, in chat Isola non sa in quale stanza sia ne' dove sia Emi,
-        e la domanda "dove siamo?" resta senza dati. La posizione non sta
-        nel DNA perche' cambia: entra qui, a ogni turno.
+        La posizione di Emi resta nascosta quando le stanze sono diverse
+        o una delle due e' ignota. Se il gate conferma la stessa stanza,
+        Gemma riceve il fatto operativo che Emi e Isola sono insieme:
+        non e' una deduzione dalla cronologia, ma un dato verificato
+        dal file di stato in questo turno.
+
+        isola_stato_corporeo.txt e' il file di verita': senza dati
+        verificabili non si inventa alcuna posizione.
         """
         base = str(self.carica_prompt().get("testo") or "")
+        # Il registro proviene dal Controllore e dal motore, non da Gemma.
+        # E' contesto operativo, non un nuovo archivio o motore cognitivo.
+        fonte = getattr(self, "fonte_azioni", None)
+        if callable(fonte):
+            try:
+                registro = str(fonte() or "").strip()
+            except Exception:  # noqa: BLE001 — la chat resta disponibile
+                LOGGER.exception("Registro azioni non leggibile")
+                registro = ""
+            if registro:
+                base += (
+                    "\n\n[Registro delle azioni: fonte verificata dal motore]\n"
+                    + registro
+                    + "\nRegola: dichiara un'azione come compiuta SOLO se il "
+                    "registro riporta per la richiesta pertinente un episodio "
+                    "COMPLETATO. IN_CORSO significa che non e' ancora conclusa; "
+                    "ANNULLATO significa che non e' stata completata; se non "
+                    "esiste un episodio corrispondente, non affermare di averla "
+                    "eseguita. Distingui sempre intenzioni, piani e fatti."
+                )
         dove = self._stato_corporeo()
         if not dove:
-            return base           # file assente: nessuna posizione inventata
-        return f"{base}\n\n[Dove sei]: {dove}"
+            # FASE 7: la posizione NON e' registrata. Si dice ESPRESSAMENTE
+            # a Gemma che non la si sa: tacere (o un generico "in casa")
+            # le farebbe attribuire una posizione non verificata. Nessuna
+            # stanza predefinita.
+            dove = ("posizione di Isola non registrata: non sai dove ti "
+                    "trovi, non assumere alcuna stanza")
+        # FASE 3 — percezione visiva LOCALE nella conversazione: entra
+        # SOLO quando Isola ed Emi sono nella stessa stanza (cio' che
+        # l'arrivo rende possibile). In stanze diverse NON viene
+        # anticipata: Isola non deve conoscere dove sia Emi.
+        presenza = None
+        try:
+            from isola_posizioni import CONSENTITA, leggi_presenza
+
+            # Una sola lettura fornisce il dato verificato per questo
+            # turno. La stanza di Emi non viene mai esposta se diversa.
+            presenza = leggi_presenza(self.uploads)
+            vista = (
+                "Percezione visiva: Emi e' in questa stanza."
+                if presenza.stato == CONSENTITA else ""
+            )
+        except Exception:  # noqa: BLE001 — la chat resta disponibile
+            vista = ""
+
+        contesto_presenza = ""
+        if presenza is not None and presenza.stato == CONSENTITA:
+            stanza = str(presenza.isola or "questa stanza").strip()
+            contesto_presenza = (
+                "\n\n[Presenza verificata dal sistema in questo turno]\n"
+                f"Emi e Isola sono nella stessa stanza: {stanza}. "
+                "La presenza fisica di Emi qui e' verificata dal sistema. "
+                "Considera questo dato come lo stato attuale, prioritario "
+                "rispetto a eventuali frasi precedenti della cronologia. "
+                "Non affermare che Emi e Isola siano in stanze diverse "
+                "finche' questo dato resta valido."
+            )
+
+        if vista:
+            return (
+                f"{base}\n\n[Dove sei]: {dove}"
+                f"{contesto_presenza}\n\n[Percezione]: {vista}"
+            )
+        return f"{base}\n\n[Dove sei]: {dove}{contesto_presenza}"
 
     def _stato_corporeo(self) -> str:
-        """Le DUE posizioni, dal file progettato apposta.
+        """La posizione DI ISOLA e il SUO stato, dal file di verita'.
 
-        Si estraggono solo le due frasi di posizione: il resto del file
-        (lo stato delle azioni) puo' essere stale e non serve qui.
-        File assente o incompleto -> "": la posizione non si inventa.
+        FASE 2 — principio epistemico: a Gemma NON arriva la posizione
+        di Emi. Il sistema la conosce (la usa il gate di presenza), ma
+        Isola deve averla acquisita per percezione/esperienza/memoria:
+        quello e' compito della FASE 3. Finche' allora resta fuori.
+
+        File assente o senza la frase di Isola -> "": non si inventa.
         """
         try:
             testo = (self.uploads / "isola_stato_corporeo.txt").read_text(
@@ -273,11 +345,28 @@ class Conversazione:
         except OSError:
             return ""
         isola = re.search(r"Isola si trova in ([^.]+)\.", testo)
-        emi = re.search(r"Emi si trova in ([^.]+)\.", testo)
-        if not isola or not emi:
+        if not isola:
             return ""
-        return (f"Isola si trova in {isola.group(1).strip()}. "
-                f"Emi si trova in {emi.group(1).strip()}.")
+        etichetta = isola.group(1).strip()
+        # FASE 7b: validazione contro le 8 stanze reali. Import LOCALE
+        # per evitare il ciclo con isola_cognitive_engine (che importa
+        # da questo modulo a livello di modulo). Se la validazione non
+        # e' possibile si preferisce lo stato ignoto a un nome non
+        # verificato: il chiamante lo sostituisce con
+        # "posizione di Isola non registrata".
+        try:
+            from isola_cognitive_engine import HOUSE_ROOM_NAMES
+            valide = {v.strip().lower() for v in HOUSE_ROOM_NAMES.values()}
+        except Exception:  # noqa: BLE001
+            valide = None
+        if valide is None or etichetta.lower() not in valide:
+            return ""
+        parti = [f"Isola si trova in {etichetta}."]
+        # il SUO stato fisico, se registrato — mai quello di Emi
+        stato = re.search(r"(Non sta compiendo[^.]*\.)", testo)
+        if stato:
+            parti.append(stato.group(1).strip())
+        return " ".join(parti)
 
     # ------------------------------------------------------------------
     # STRUMENTI — il ciclo di function calling

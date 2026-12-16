@@ -1,5 +1,5 @@
 # =====================================================================
-# ISOLA // Pianificatore delle azioni (linguaggio libero) - Versione 0.9.1-casa
+# ISOLA // Pianificatore delle azioni (linguaggio libero) - Versione 0.11.0-progressivo
 # =====================================================================
 # Modulo autonomo (solo libreria standard + requests). Fa due lavori,
 # entrambi con UNA chiamata a LM Studio:
@@ -26,12 +26,13 @@ import json
 import logging
 import re
 import time
+import threading
 from typing import Any, Dict, List, Optional
 
 import requests
 
 
-PLANNER_VERSION = "v0.10.0-posizioni"
+PLANNER_VERSION = "v0.11.0-progressivo"
 LOGGER = logging.getLogger("isola_pensiero")
 
 # Categorie del rifiuto: registrate in isola_rifiuti.jsonl e usate per
@@ -52,7 +53,7 @@ MAX_RESUME_STEPS = 6
 
 
 PLAN_SYSTEM_PROMPT = """Sei il pianificatore del corpo di Isola, una presenza che vive in una casa simulata insieme a Emi.
-Ricevi un messaggio di Emi e devi decidere UNA cosa: il messaggio richiede a Isola di COMPIERE un gesto fisico nel suo mondo?
+Ricevi UN INGRESSO di tre tipi: (a) un MESSAGGIO DI Emi; (b) una PERCEZIONE AMBIENTALE, per esempio un rumore percepito in casa; (c) un'INIZIATIVA AUTONOMA di Isola, cioè una richiesta interna che Isola fa a se stessa quando Emi non ha chiesto niente. NON presupporre che ogni ingresso sia una richiesta di Emi: nei casi (b) e (c) non lo è (vedi "ORIGINE DEL MESSAGGIO" qui sotto). In tutti e tre i casi decidi UNA cosa: l'ingresso chiede o suggerisce a Isola di COMPIERE un gesto fisico nel suo mondo?
 
 SONO azioni:
 1. Richieste di fare qualcosa: muoversi, portare, preparare, aprire, pulire, cercare, sistemare, accendere... (es. "portami un bicchiere d'acqua", "apri la finestra").
@@ -100,15 +101,21 @@ Esempio di verifica, per il messaggio "hai con te il taccuino?":
 Se è un'azione rispondi SOLO con un JSON di questa forma:
 {"azione": true,
  "obiettivo": "frase breve, es. Portare un bicchiere d'acqua a Emi",
- "passi": [{"testo": "...", "durata": 3, "intent": "muovi", "oggetto": "", "luogo": "corridoio"}],
+ "risposta": "SEMPRE presente: una o due frasi in prima persona, la voce di Isola. E' la battuta mostrata in chat al posto di una seconda risposta del modello",
+ "passi": [{"testo": "...", "durata": 3, "intent": "muovi", "oggetto": "", "luogo": "cucina"}],
  "imprevisto": null,
  "conclusione": "..."}
 
 Regole:
 - Da 5 a 10 passi per le azioni ordinarie (da 3 a 5 per una verifica). Per un giro per la casa o un tragitto lungo puoi usarne fino a 24: non troncare il percorso a metà. Ogni "testo" è una frase in prima persona al presente, con la voce di Isola (femminile), concreta e sensoriale, un solo gesto per passo.
-- Nel messaggio riceverai le POSIZIONI ATTUALI di Isola ed Emi. Se la richiesta è di raggiungere Emi, la destinazione è la posizione di Emi: termina il piano appena Isola è arrivata da lei, e concludi con la constatazione dell'arrivo.
+- Non ricevi e non presumere la posizione di Emi: l'unica posizione che conosci è la tua. In un MESSAGGIO DI EMI la destinazione, se c'è, viene SOLO dalle parole che Emi ha scritto; se non te le dice, non inventare un luogo per lei. Se la raggiungi, termina il piano appena Isola è arrivata e concludi con la constatazione dell'arrivo.
+- POSIZIONE DI PARTENZA: ricevi "Posizione attuale di Isola (punto di partenza): ...". E' la stanza in cui Isola si trova DAVVERO adesso: usala come punto di partenza di ogni piano. Le azioni locali (prendi, posa, usa, apri, guarda, cerca, parla, aspetta) si svolgono nella stanza in cui si trova: non spostarti per compierle. Usa "intent": "muovi" SOLO quando cambia davvero la stanza, e in quel caso scrivi la destinazione in "luogo". Non inventare spostamenti verso il soggiorno o verso altre stanze. Se la posizione non arriva o non e' riconosciuta, NON assumere alcuna stanza predefinita e NON inventare la posizione di Isola: per le azioni locali lascia "luogo" vuoto, per uno spostamento dichiara solo la destinazione che ti e' stata chiesta.
+- ORIGINE DEL MESSAGGIO: ricevi due tipi di ingresso, riconoscibili dall'etichetta. (a) "Messaggio di Emi: ..." è una RICHIESTA di Emi. (b) "Percezione ambientale (...) — NON è un messaggio di Emi: ..." è un RUMORE percepito: NON è una richiesta di nessuno. In caso (b) decidi TU in autonomia: puoi pianificare di raggiungere la provenienza del rumore (la stanza è indicata nello stimolo), oppure rispondere {"azione": false} e non agire affatto. Non attribuire al rumore una volontà di Emi, non fingere che te l'abbia chiesto, non usare il rumore come pretesto per un'azione che non c'entra.
+- Nel caso (b) la destinazione è la stanza da cui arriva il rumore, NON la posizione di Emi: Isola va a guardare, non sa già che Emi è lì. Anche in questo caso: azioni dentro la casa, nessun pericolo, nessuna uscita.
+- (c) INIZIATIVA AUTONOMA: l'ingresso arriva con l'etichetta "INIZIATIVA AUTONOMA DI ISOLA — NON è una richiesta di Emi" e porta l'ora, la fascia della giornata e la posizione attuale di Isola. Nessuno ha chiesto nulla: è Isola che ha voglia di fare qualcosa. Decidi TU, in totale libertà: puoi scegliere UNA attività semplice e breve che le va adesso (ordinare, preparare qualcosa, mettersi al computer, leggere, annaffiare, rimettere a posto), oppure rispondere {"azione": false} se non le va nulla — va benissimo così, non è un obbligo muoversi. L'attività deve restare dentro la casa, senza pericoli, senza uscire e senza disturbare Emi (Emi non è presente nella stanza, a meno che la posizione non lo dica). Non inventare bisogni fisiologici né emergenze: è tempo libero, non un compito.
 - "durata": secondi simulati da 1 a 30.
 - "intent": uno tra muovi, prendi, posa, apri, chiudi, usa, aspetta, guarda, cerca, parla, altro. "oggetto" e "luogo" brevi (anche vuoti). Quando il passo si svolge in una stanza o ci porta Isola, usa come "luogo" una delle 8 stanze della casa: soggiorno, cucina, bagno, camera da letto, studio, biblioteca, giardino d'inverno, ingresso.
+- "luogo" indica la DESTINAZIONE FISICA — la stanza in cui Isola arriva — SOLO quando "intent" è "muovi". Per tutti gli altri intenti (prendi, posa, usa, apri, guarda, cerca, parla, aspetta) "luogo" dice soltanto in quale stanza si svolge l'azione e NON sposta Isola: puoi lasciarlo vuoto. Un "muovi" senza "luogo" non sposta Isola: se ti sposti, scrivi sempre la stanza di destinazione.
 - "imprevisto": usalo solo se è naturale per questa azione (manca qualcosa, qualcosa è chiuso o rotto...). Forma: {"dopo_passo": 3, "probabilita": 0.3, "domanda": "...", "passi_dopo": [ ...da 2 a 5 passi come sopra... ]}. "dopo_passo" è il numero del passo dopo cui Isola si accorge del problema. "domanda" è ciò che Isola chiede a Emi, in prima persona, breve. "passi_dopo" sostituiscono i passi successivi a "dopo_passo" una volta che Emi ha risolto il problema. Altrimenti "imprevisto": null.
 - "conclusione": una frase in cui Isola ha finito e consegna il risultato o dà la risposta trovata (es. "Il taccuino ce l'avevo in tasca.").
 - Per una verifica decidi tu l'esito (di solito positivo; l'oggetto può stare in un posto buffo o inatteso) e la voce può essere ironica o autoironica se si adatta a Isola.
@@ -178,6 +185,34 @@ def extract_json_object(text: str) -> Optional[Dict[str, Any]]:
 # ---------------------------------------------------------------------
 # Validazione del piano
 # ---------------------------------------------------------------------
+# ---------------------------------------------------------------------
+# FASE H24-1 — INIZIATIVA AUTONOMA: il terzo tipo di ingresso.
+# Non e' una richiesta di Emi e non e' una percezione ambientale: Gemma
+# deve ricevere l'ora, la fascia della giornata e la posizione di Isola,
+# e deve sapere che puo' anche decidere di non fare nulla.
+# ---------------------------------------------------------------------
+FASCIE_GIORNATA = (
+    (5, 9, "prima mattina"),
+    (9, 13, "mattina"),
+    (13, 17, "pomeriggio"),
+    (17, 21, "sera"),
+    (21, 24, "notte"),
+    (0, 5, "notte fonda"),
+)
+
+
+def fascia_giornata(ora: int) -> str:
+    """Fascia della giornata dall'ora locale (es. 'pomeriggio (13-17)')."""
+    try:
+        h = int(ora) % 24
+    except (TypeError, ValueError):
+        return "orario sconosciuto"
+    for inizio, fine, nome in FASCIE_GIORNATA:
+        if inizio <= h < fine:
+            return f"{nome} ({inizio:02d}-{fine:02d})"
+    return "notte fonda (00-05)"
+
+
 def _clip(value: Any, limit: int = MAX_STEP_CHARS) -> str:
     return " ".join(str(value or "").split())[:limit].strip()
 
@@ -208,7 +243,11 @@ def sanitize_step(raw: Any) -> Optional[Dict[str, Any]]:
     }
 
 
-def sanitize_plan(raw: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def sanitize_plan(
+    raw: Optional[Dict[str, Any]], *,
+    min_steps: int = MIN_STEPS,
+    max_steps: int = MAX_STEPS,
+) -> Optional[Dict[str, Any]]:
     """Restituisce {"azione": False} (con "rifiuto" se la richiesta e'
     stata respinta per principio), un piano valido, oppure None."""
     if not isinstance(raw, dict):
@@ -235,20 +274,27 @@ def sanitize_plan(raw: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         return out
 
     steps = [s for s in (sanitize_step(item) for item in (raw.get("passi") or [])) if s]
-    if len(steps) > MAX_STEPS:
-        # Troncamento visibile: un giro a metà strada e' un sintomo di
-        # questo limite, non di un guasto.
+    if len(steps) > max_steps:
         LOGGER.warning(
-            "Piano troncato da %d a %d passi (MAX_STEPS)",
-            len(steps), MAX_STEPS,
+            "Piano troncato da %d a %d passi (limite fase)",
+            len(steps), max_steps,
         )
-        steps = steps[:MAX_STEPS]
-    if len(steps) < MIN_STEPS:
+        steps = steps[:max_steps]
+    if len(steps) < min_steps:
         return None
 
     plan: Dict[str, Any] = {
         "azione": True,
-        "obiettivo": _clip(raw.get("obiettivo"), 160) or "Compiere l'azione richiesta da Emi",
+        # FASE 3: default NEUTRO — un'azione autonoma non deve mai
+        # contenere un riferimento a una richiesta di Emi, neppure quando
+        # Gemma omette il campo. La distinzione fra i due casi sta nel
+        # display di start_generated() (in base a `requester`).
+        "obiettivo": _clip(raw.get("obiettivo"), 160) or "Compiere l'azione",
+        "obiettivo_fase": _clip(raw.get("obiettivo_fase"), 160),
+        # FASE 4: la battuta che Isola dice a Emi. Senza, l'ingresso
+        # unico cade su una frase di cortesia (mai un riferimento a una
+        # richiesta di Emi).
+        "risposta": _clip(raw.get("risposta"), 300),
         "passi": steps,
         "imprevisto": None,
         "conclusione": _clip(raw.get("conclusione")),
@@ -309,6 +355,9 @@ class IsolaPlanner:
         # (isola_llm). url/model restano come riferimento e come
         # fallback se il gestore non viene passato.
         self.gestore = gestore
+        # Tutte le decisioni (richieste iniziali e rivalutazioni) passano
+        # da un solo turno planner alla volta.
+        self._request_lock = threading.Lock()
 
     def _chat(
         self,
@@ -359,6 +408,12 @@ class IsolaPlanner:
         return str(content or "")
 
     def _ask_json(self, system: str, user: str, budgets, temperature: float):
+        # Il lock vive nel Pianificatore, quindi serializza anche richieste
+        # provenienti da Controllore, rumori e iniziative autonome.
+        with self._request_lock:
+            return self._ask_json_unlocked(system, user, budgets, temperature)
+
+    def _ask_json_unlocked(self, system: str, user: str, budgets, temperature: float):
         last_error = None
         deadline = time.monotonic() + max(15.0, self.max_total_seconds)
         for max_tokens in budgets:
@@ -403,13 +458,39 @@ class IsolaPlanner:
         prior_refusal: Optional[Dict[str, Any]] = None,
         conversation: str = "",
         positions: str = "",
+        origine: str = "Emi",
+        posizione: str = "",
+        fase_progressiva: bool = False,
     ) -> Optional[Dict[str, Any]]:
+        # FASE 6: `posizione` e' la SOLO posizione di Isola (punto di
+        # partenza). Non contiene e non deve contenere quella di Emi.
+        # Tre modalita' esplicite di ingresso (docs/VERIFICA.md sez.18, 59):
+        #   origine="Emi"        -> richiesta di Emi (default, testo di sempre)
+        #   origine="iniziativa" -> FASE H24-1: iniziativa autonoma di Isola
+        #   altro                -> percezione ambientale (rumore)
+        # In nessun caso l'ingresso va confuso con una richiesta di Emi.
         """None = errore (LM Studio non raggiungibile o risposta inutilizzabile).
         prior_refusal: rifiuto precedente sullo stesso intento, quando
         era rivalutabile: viene allegato per una rivalutazione contestuale.
         conversation: battute recenti della chat (ruoli conservati), così
         la decisione avviene sulla stessa realta' che vede la conversazione."""
         system = PLAN_SYSTEM_PROMPT
+        if fase_progressiva:
+            system += """
+
+MODALITÀ PROGRESSIVA — PRIMA FASE SOLTANTO:
+Questa richiesta sarà svolta per fasi. Conserva l'obiettivo complessivo,
+ma NON progettare tutta l'attività e NON anticipare gesti successivi.
+Questa regola prevale sulla regola generale dei 5-10 passi descritta
+sopra. Decidi esclusivamente la prima fase necessaria, composta da 1 a 3
+passi concreti e consecutivi. Se occorre raggiungere un'altra stanza, questa
+prima fase deve limitarsi al tragitto e all'arrivo: il compito nella
+stanza sarà valutato soltanto dopo l'arrivo.
+Usa lo stesso formato JSON dell'azione, aggiungendo "obiettivo_fase"
+con una descrizione breve della sola fase. "obiettivo" resta l'obiettivo
+complessivo. Imprevisto deve essere null: gli ostacoli saranno rivalutati
+quando si presenteranno. Non inserire passi che appartengono a fasi future.
+"""
         if self.charter.strip():
             # Statuto fondativo: subito dopo le regole, prima della voce.
             system += (
@@ -432,7 +513,35 @@ class IsolaPlanner:
             )
         if positions.strip():
             user += f"Posizioni attuali: {positions.strip()[:200]}\n\n"
-        user += f"Messaggio di Emi:\n{_clip(message, 600)}"
+        if posizione.strip():
+            # FASE 6: SOLO la posizione di Isola — il punto di partenza.
+            # Quella di Emi non entra mai qui.
+            user += (f"Posizione attuale di Isola (punto di partenza): "
+                     f"{posizione.strip()[:80]}\n\n")
+        if origine == "Emi":
+            user += f"Messaggio di Emi:\n{_clip(message, 600)}"
+        elif origine == "iniziativa":
+            # FASE H24-1 — iniziativa autonoma: NON una richiesta di Emi
+            # e NON una percezione ambientale. Ora, fascia e posizione
+            # (gia' sopra) sono il contesto; la scelta e' libera.
+            adesso = time.localtime()
+            user += (
+                "INIZIATIVA AUTONOMA DI ISOLA — NON è una richiesta di Emi: "
+                "nessuno ha chiesto niente, Emi non sa nemmeno che sta per "
+                "fare qualcosa.\n"
+                f"Adesso: {time.strftime('%H:%M', adesso)} — "
+                f"{fascia_giornata(adesso.tm_hour)}.\n"
+                "Decidi tu, in piena libertà, se va fatto qualcosa: una sola "
+                "attività semplice e breve che va bene a quest'ora, oppure "
+                'nessuna ("azione": false — è una risposta perfetta).\n'
+                f"Spunto di Isola:\n{_clip(message, 600)}"
+            )
+        else:
+            # FASE 3 — NON e' un messaggio di Emi: e' una PERCEZIONE (un
+            # rumore). Senza questa distinzione il piano fingerebbe una
+            # richiesta che Emi non ha mai fatto.
+            user += (f"Percezione ambientale ({origine}) — NON e' un "
+                     f"messaggio di Emi:\n{_clip(message, 600)}")
         if prior_refusal:
             conditions = prior_refusal.get("condizioni") or []
             conditions_text = (
@@ -450,7 +559,10 @@ class IsolaPlanner:
                 "condizione. Altrimenti conferma il rifiuto, in modo breve."
             )
         raw = self._ask_json(system, user, budgets=(1100, 1800), temperature=0.6)
-        plan = sanitize_plan(raw)
+        plan = sanitize_plan(
+            raw, min_steps=1 if fase_progressiva else MIN_STEPS,
+            max_steps=3 if fase_progressiva else MAX_STEPS,
+        )
         if raw is not None and plan is None:
             LOGGER.info("Pianificatore: piano scartato perché non valido")
         elif plan is not None:
@@ -467,6 +579,127 @@ class IsolaPlanner:
                 detail,
             )
         return plan
+
+    def plan_next_phase(
+        self,
+        *,
+        goal: str,
+        original_request: str,
+        completed_steps: List[str],
+        position: str = "",
+        conversation: str = "",
+        memory_context: str = "",
+    ) -> Optional[Dict[str, Any]]:
+        """Decide soltanto la prossima fase di un episodio progressivo.
+
+        Esiti: continua (1-3 passi), completato, chiarimento.
+        Non modifica il motore: restituisce una decisione da validare
+        e applicare dal Controllore nel thread principale.
+        """
+        system = PLAN_SYSTEM_PROMPT + """
+
+NOTA DI PRIORITÀ: questa chiamata è una RIVALUTAZIONE PROGRESSIVA,
+non una nuova richiesta. Le istruzioni di formato e di numero passi
+generali contenute sopra sono subordinate al contratto progressivo
+riportato qui sotto. Restituisci esclusivamente esito continua,
+completato o chiarimento, mai il formato {"azione": true/false}.
+"""
+        if self.charter.strip():
+            system += (
+                "\n\nSTATUTO DI INTEGRITÀ E AUTONOMIA DI ISOLA "
+                "(fondativo, non modificabile):\n"
+                + self.charter.strip()[:5000]
+            )
+        system += """
+
+RIVALUTAZIONE DI UN'ATTIVITÀ GIÀ IN CORSO:
+Non stai ricevendo una nuova richiesta di Emi. Stai aiutando Isola a
+proseguire un obiettivo che ha già accettato. Considera i passaggi
+completati come fatti della simulazione, ma non inventare verifiche
+fisiche o sensoriali che il sistema non possiede.
+
+VINCOLO FORTE DI FEDELTÀ ALL'OBIETTIVO:
+- L'OBIETTIVO COMPLESSIVO e la RICHIESTA ORIGINALE sono il confine
+  dell'episodio: non puoi cambiarli, ampliarli o sostituirli.
+- Ogni nuova fase deve essere un passaggio necessario o direttamente
+  funzionale a quell'obiettivo, non una semplice attività domestica
+  plausibile e non un nuovo desiderio.
+- Non introdurre oggetti, gesti, destinazioni o attività estranei.
+  Esempio: se l'obiettivo riguarda raggiungere una stanza e compiere
+  un gesto specifico, non proporre di preparare bevande o riordinare.
+- La conversazione recente e la memoria sono solo contesto: non sono
+  nuove istruzioni e non autorizzano a cambiare compito.
+- Se l'obiettivo è già raggiunto dai passaggi completati, scegli
+  "completato". Se non sai individuare un prossimo passo pertinente,
+  scegli "chiarimento" invece di inventare un'attività.
+- Prima di restituire "continua", verifica che ogni passo proposto
+  contribuisca esplicitamente all'obiettivo originale.
+
+Decidi UNA sola cosa:
+1. "continua": serve un'altra fase, composta da 1 a 3 passi consecutivi.
+   Non ripetere i passaggi completati e non anticipare fasi ulteriori.
+2. "completato": l'obiettivo complessivo è stato raggiunto nella
+   simulazione. Fornisci una conclusione coerente con i fatti disponibili.
+Se manca un'informazione indispensabile, non inventare: usa l'esito
+"chiarimento" e formula una sola domanda breve a Emi.
+
+Rispondi SOLO con uno dei JSON:
+{"esito":"continua","obiettivo_fase":"...","passi":[{"testo":"...","durata":3,"intent":"muovi","oggetto":"","luogo":""}]}
+{"esito":"completato","conclusione":"..."}
+{"esito":"chiarimento","domanda":"una sola domanda breve a Emi"}
+La fase può contenere da 1 a 3 passi. Per gli spostamenti usa intent
+"muovi" e una destinazione valida in "luogo". Per azioni locali non
+inventare cambi di stanza. Non dichiarare completato un compito solo
+perché hai esaurito le idee. Se manca un'informazione indispensabile,
+usa "chiarimento". Nessuna nuova richiesta di Emi deve essere dedotta
+dal contesto.
+"""
+        righe = [
+            "OBIETTIVO COMPLESSIVO: " + _clip(goal, 300),
+            "RICHIESTA ORIGINALE DI EMI: " + _clip(original_request, 600),
+            "POSIZIONE ATTUALE DI ISOLA: " + (_clip(position, 80) or "non disponibile"),
+            "PASSAGGI GIÀ COMPLETATI NELLA SIMULAZIONE:",
+        ]
+        righe.extend(
+            f"- {_clip(item, 280)}" for item in completed_steps[-30:]
+        )
+        if memory_context.strip():
+            righe.extend([
+                "CONTESTO DI MEMORIA DISPONIBILE (non confondere con prove fisiche):",
+                memory_context.strip()[:1800],
+            ])
+        if conversation.strip():
+            righe.extend([
+                "CONVERSAZIONE RECENTE:",
+                conversation.strip()[:1200],
+            ])
+        raw = self._ask_json(
+            system, "\n".join(righe), budgets=(900, 1400), temperature=0.45
+        )
+        if not isinstance(raw, dict):
+            return None
+        esito = _clip(raw.get("esito"), 24).lower()
+        if esito == "completato":
+            conclusione = _clip(raw.get("conclusione"), 300)
+            return ({"esito": "completato", "conclusione": conclusione}
+                    if conclusione else None)
+        if esito == "chiarimento":
+            domanda = _clip(raw.get("domanda"), 300)
+            return {"esito": "chiarimento", "domanda": domanda} if domanda else None
+        if esito != "continua":
+            return None
+        passi = [
+            step for step in (sanitize_step(item) for item in (raw.get("passi") or []))
+            if step
+        ][:3]
+        if not passi:
+            return None
+        return {
+            "esito": "continua",
+            "obiettivo_fase": _clip(raw.get("obiettivo_fase"), 160)
+                              or "Proseguire verso l'obiettivo",
+            "passi": passi,
+        }
 
     def judge_reply(
         self,

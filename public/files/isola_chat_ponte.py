@@ -441,9 +441,41 @@ class IsolaChatBridge:
             source_text=text,
         )
 
+    # ------------------------------------------------------------------
+    # FASE 4 — INGRESSO UNICO (docs/VERIFICA.md sez.22)
+    # Il messaggio di Emi viene valutato UNA sola volta, nel Controllore.
+    # Qui resta solo la marcatore: questi messaggi NON vengono
+    # rielaborati, per non generare una seconda chiamata al pianificatore
+    # e una seconda risposta in chat.
+    # ------------------------------------------------------------------
+    def segna_gestito(self, text: str) -> None:
+        """Marca un messaggio come GIA' gestito dall'ingresso unico."""
+        firma = message_signature(text)
+        if not firma:
+            return
+        lista = [k for k in (self.state.get("gestiti") or []) if k != firma]
+        lista.append(firma)
+        self.state["gestiti"] = lista[-200:]
+        try:
+            self._persist()
+        except Exception:  # noqa: BLE001 — la marcatore non puo' fermare il ciclo
+            LOGGER.debug("messaggio non marcato", exc_info=True)
+
+    def e_interrupt(self, text: str) -> bool:
+        """Annullamento: stessa regola deterministica di interpret()."""
+        norm = strip_accents(text)
+        return bool(self._matches_any(norm, _CANCEL_PATTERNS)
+                    or _CANCEL_WORD.search(norm))
+
     def process(self, action_engine, defer_unknown: bool = False) -> List[BridgeResult]:
         results: List[BridgeResult] = []
         for message in self.poll_new_emi_messages():
+            # si rilegge a OGNI messaggio: la marcatura arriva dal
+            # Controllore mentre questo thread gira, quindi uno snapshot
+            # preso prima del loop perderebbe gli ultimi segnamenti
+            # (corsa con CicloPonte.tick()).
+            if message_signature(message.text) in (self.state.get("gestiti") or []):
+                continue    # gia' gestito dal Controllore: niente doppio
             try:
                 result = self.interpret(
                     message.text, action_engine=action_engine,

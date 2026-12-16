@@ -1,9 +1,21 @@
 """
 isola_strumento_memoria_cognitiva.py — memoria cognitiva di ISOLA
-version: 0.1.0
+version: 0.3.0
+
+0.3.0 — DIARIO UNO PER GIORNATA: il criterio e' solo il calendario. La
+stessa giornata riusa lo stesso file (anche dopo pause lunghe, senza
+riavvii ne' nuove istanze); al cambio di data la prima scrittura apre il
+file progressivo del nuovo giorno. Rimosse le soglie orarie (3 ore) e
+l'hook nuova_conversazione(): il numero non lo decide piu' il modello e
+`data` non sceglie piu' il file. Formato dei file, scrittura in append e
+lettura: INVARIATI. Nessuna migrazione.
+
+0.2.0 — IDENTITA' DEL DIARIO dal tool (poi semplificata in 0.3.0).
 
 FASE 4-C: migrato da owui_tool_memoria_cognitiva.py (v3.2.0).
-Funzioni, schemi e firme INVARIATI (11 strumenti); cambiano solo i percorsi:
+11 strumenti, stessi nomi e stessi percorsi; cambiano solo i percorsi:
+dal 0.3.0 lo schema di save_or_update_log non chiede piu' numero ne' data
+(perche' il diario e' uno per giornata); le firme restano compatibili.
   - conversation_file -> isola_conversazione_ctk.txt, il NOSTRO file di
     proiezione. Prima puntava a isola_conversazione.txt (OWUI) e lo shell
     doveva applicare un patch a runtime: qui e' risolto nel codice.
@@ -22,22 +34,79 @@ from datetime import datetime
 import json
 import random
 import re
-from pydantic import BaseModel, Field
+# OWUI non e' piu' nel mezzo: niente pydantic, solo attributi di classe.
 
 
 class Tools:
-    class Valves(BaseModel):
-        ISOLA_DIR: str = Field(
-            default=r"F:\OPEN WebUI\data\uploads",
-            description="Cartella condivisa di memoria, pensieri, intuizioni e inbox.",
-        )
-        STALE_THOUGHT_MINUTES: int = Field(
-            default=5,
-            description="Minuti di inattività oltre i quali la finestra viene considerata spenta.",
-        )
+    class Valves:
+        # Cartella condivisa di memoria, pensieri, intuizioni e inbox.
+        ISOLA_DIR: str = r"F:\OPEN WebUI\data\uploads"
+        # Minuti di inattività oltre i quali la finestra si considera spenta.
+        STALE_THOUGHT_MINUTES: int = 5
 
     def __init__(self):
         self.valves = self.Valves()
+        # Diario in corso: (data del legame, file). Si veda
+        # identita_discussione(): il cambio di DATA e' l'unico criterio.
+        self._disc_data: str = ""
+        self._disc_file: str = ""
+
+    # ==================================================
+    # IDENTITA' DEL DIARIO -> un file per giornata
+    # ==================================================
+    # Perche' esiste: prima il numero lo sceglieva il modello, quindi ogni
+    # salvataggio poteva finire in un file diverso.
+    #
+    # Regola (semplificata, voluta da Emi): il calendario e' l'UNICO
+    # criterio.
+    #   - la stessa giornata usa lo STESSO file, anche dopo pause lunghe,
+    #     anche senza riavviare nulla;
+    #   - al cambio di data, la prima scrittura apre il file progressivo
+    #     del nuovo giorno (se il giorno ha gia' un diario, lo continua);
+    #   - i salvataggi successivi di quel giorno usano lo stesso file.
+    # Niente soglie orarie, niente scandire date di scrittura: niente che
+    # richieda di sapere quando Isola ha "dormito".
+    #
+    # Il riavvio dell'app non conta come nuovo giorno: se il file del
+    # giorno esiste gia', viene ripreso (one day, one diary).
+    @staticmethod
+    def _nome_discussione(data: str, numero: int) -> str:
+        """Stesso nome di sempre: discussione_GG-MM-AAAA_N.md."""
+        return f"discussione_{data}_{numero}.md"
+
+    def _file_del_giorno(self, data: str) -> str:
+        """Il diario gia' aperto in quel giorno, o '' se non c'e'.
+
+        Se per il giorno esistono piu' file (eredita' della vecchia
+        gestione, o piu' chat nello stesso giorno) si continua con il
+        numero piu' alto: i file vecchi restano dove sono.
+        """
+        massimo, nome = 0, ""
+        try:
+            for f in self.discussions_dir.glob(f"discussione_{data}_*.md"):
+                m = re.search(r"_(\d+)\.md$", f.name)
+                if not m:
+                    continue
+                try:
+                    n = int(m.group(1))
+                except ValueError:
+                    continue
+                if n > massimo:
+                    massimo, nome = n, f.name
+        except OSError:
+            return ""
+        return nome
+
+    def identita_discussione(self) -> str:
+        """Nome del file del diario di oggi: uno solo per giornata."""
+        oggi = datetime.now().strftime("%d-%m-%Y")
+        if self._disc_data == oggi and self._disc_file:
+            return self._disc_file
+        # giorno nuovo (o prima scrittura di oggi): apre o riprende
+        self._disc_file = (self._file_del_giorno(oggi)
+                           or self._nome_discussione(oggi, 1))
+        self._disc_data = oggi
+        return self._disc_file
 
     # ==================================================
     # PROPRIETA' CONDIVISE
@@ -183,20 +252,27 @@ class Tools:
     # 1. MEMORIA DELLE DISCUSSIONI
     # ==================================================
     def save_or_update_log(
-        self, content: str, numero: int, emotion: str = "", data: str = ""
+        self, content: str, numero=None, emotion: str = "", data: str = ""
     ) -> str:
         """
-        Salva un nuovo aggiornamento nel file della discussione.
+        Salva un nuovo aggiornamento nel diario della giornata.
         Utilizzare per resoconti, decisioni e punti chiave.
+
+        Il file NON lo sceglie il modello: `numero` e `data` sono accettati
+        per compatibilita' ma ignorati. Il diario e' uno per giornata
+        (identita_discussione), quindi tutti i salvataggi dello stesso
+        giorno finiscono nello stesso file, e dal giorno successivo se ne
+        apre uno nuovo.
+        Formato dei file e scrittura in append: invariati.
         """
         try:
+            if not str(content or "").strip():
+                return "Niente da salvare: il testo e' vuoto."
             self.discussions_dir.mkdir(parents=True, exist_ok=True)
-            current_date = datetime.now().strftime("%d-%m-%Y")
-            try:
-                data_to_use = datetime.strptime(data, "%d-%m-%Y").strftime("%d-%m-%Y")
-            except (ValueError, TypeError):
-                data_to_use = current_date
-            filename = f"discussione_{data_to_use}_{numero}.md"
+            filename = self.identita_discussione()
+            m_num = re.search(r"_(\d+)\.md$", filename)
+            m_giorno = re.search(r"discussione_(\d{1,2}-\d{1,2}-\d{4})_",
+                                filename)
             file_path = self.discussions_dir / filename
             timestamp = self._format_timestamp()
             emotion_line = f"**Emozione:** *{emotion}*" if emotion else ""
@@ -208,21 +284,24 @@ class Tools:
             with open(file_path, "a", encoding="utf-8") as f:
                 f.write(log_block)
             return (
-                f"Memoria salvata correttamente nel file "
-                f"{filename} con emozione '{emotion}'."
+                f"Memoria salvata nel file {filename} "
+                f"(diario {m_giorno.group(1) if m_giorno else '?'} "
+                f"n.{m_num.group(1) if m_num else '?'}) "
+                f"con emozione '{emotion}'."
             )
         except Exception as e:
             return f"Errore durante il salvataggio della memoria: {str(e)}"
 
-    def read_log_file(self, data: str, numero: int) -> str:
+    def read_log_file(self, data: str, numero=None) -> str:
         """
         Legge integralmente un file di discussione specifico.
         :param data: data in formato GG-MM-AAAA (es. "28-11-2026") OPPURE
                      il nome completo restituito da list_memories
                      (es. "discussione_28-11-2026_1.md"): il nome viene
                      scomposto da solo, non serve formattarlo a mano.
-        :param numero: numero del file (1, 2, ...). Se arriva il nome
-                       completo, il numero viene ricavato da lì.
+        :param numero: numero del file (1, 2, ...). Opzionale: se arriva il
+                       nome completo, o la data senza numero, il valore viene
+                       ricavato da li' o si assume 1.
         """
         raw = str(data or "").strip().lstrip("-").strip()
         if not raw:

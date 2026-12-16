@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { aggiornato, contenuti, voci, type Voce } from "../data/registro";
+// Base incorporata: data/scaricati.json viaggia dentro il bundle.
+import scaricatiBase from "../../data/scaricati.json";
 import Carica from "./Carica";
 
 const fmt = (b: number) =>
@@ -13,7 +15,13 @@ function testoDi(v: Voce): string {
   const url = contenuti[v.nome];
   if (!url) return "";
   try {
-    return atob(url.slice(url.indexOf(",") + 1));
+    // atob restituisce byte GREZZI (Latin-1): un "è" UTF-8 uscirebbe
+    // come "Ã¨" negli appunti. Si decodifica in UTF-8, come fa già
+    // il download via Uint8Array.
+    const bin = atob(url.slice(url.indexOf(",") + 1));
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) arr[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(arr);
   } catch {
     return "";
   }
@@ -43,28 +51,91 @@ async function copia(v: Voce): Promise<boolean> {
   }
 }
 
-/** Scarica da Blob: più affidabile dei data-URL, che alcuni browser aprono invece di salvare. */
-function scarica(v: Voce) {
+/** Esito del salvataggio: serve a NON fallire in silenzio. */
+type Esito = "salvato" | "scheda" | "annullato" | "errore";
+
+/**
+ * Salva il file. TRE percorsi in ordine, e l'esito torna sempre
+ * indietro cosi' il messaggio puo' dire cosa e' successo:
+ *   1. showSaveFilePicker -> finestra "Salva con nome" del sistema
+ *   2. dentro un riquadro  -> scheda nuova col file (Ctrl+S)
+ *   3. ancora + download   -> barra dei download del browser
+ */
+async function scarica(v: Voce): Promise<Esito> {
   const url = contenuti[v.nome];
-  if (!url) return;
+  if (!url) return "errore";
   try {
     const meta = url.slice(0, url.indexOf(","));
     const mime = meta.slice(5, meta.indexOf(";")) || "text/plain";
     const bin = atob(url.slice(url.indexOf(",") + 1));
     const arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i += 1) arr[i] = bin.charCodeAt(i);
-    const href = URL.createObjectURL(new Blob([arr], { type: `${mime};charset=utf-8` }));
+    const nome = nomeFile(v);
+
+    // 1) finestra di salvataggio NATIVA: non puo' passare inosservata.
+    //    Richiede un contesto sicuro (https o localhost).
+    const w = window as unknown as {
+      showSaveFilePicker?: (o: unknown) => Promise<{
+        createWritable: () => Promise<{
+          write: (d: Uint8Array) => Promise<void>;
+          close: () => Promise<void>;
+        }>;
+      }>;
+    };
+    if (typeof w.showSaveFilePicker === "function") {
+      try {
+        const handle = await w.showSaveFilePicker({ suggestedName: nome });
+        const ws = await handle.createWritable();
+        await ws.write(arr);
+        await ws.close();
+        return "salvato";
+      } catch (e) {
+        // l'utente ha annullato il dialogo: fermi qui
+        if (e instanceof DOMException && e.name === "AbortError") {
+          return "annullato";
+        }
+        // qualsiasi altro problema: si prova il percorso successivo
+      }
+    }
+
+    // 2) dentro un riquadro i browser bloccano in silenzio i download
+    //    programmatici: scheda nuova col file, salva con Ctrl+S.
+    if (typeof window !== "undefined" && window.self !== window.top) {
+      return window.open(url, "_blank") ? "scheda" : "errore";
+    }
+
+    // 3) download da Blob: parte la barra dei download del browser.
+    const href = URL.createObjectURL(
+      new Blob([arr], { type: `${mime};charset=utf-8` }),
+    );
     const a = document.createElement("a");
     a.href = href;
-    a.download = nomeFile(v);
+    a.download = nome;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(href), 3000);
-    return true;
+    window.setTimeout(() => URL.revokeObjectURL(href), 60000);
+    return "salvato";
   } catch {
-    /* ultima spiaggia: si apre il data-URL */
-    return Boolean(window.open(url, "_blank"));
+    try {
+      return window.open(url, "_blank") ? "scheda" : "errore";
+    } catch {
+      return "errore";
+    }
+  }
+}
+
+/** Cosa scrivere nel riquadro messaggi dopo un tentativo. */
+function messaggioEsito(esito: Esito, nome: string): string {
+  switch (esito) {
+    case "salvato":
+      return `✓ «${nome}» salvato. Se non vedi la barra dei download, guarda in fondo alla finestra del browser.`;
+    case "scheda":
+      return `«${nome}» si e' aperto in una scheda nuova: Ctrl+S per salvarlo, poi chiudi la scheda.`;
+    case "annullato":
+      return `Salvataggio annullato. Riprova, oppure tasto destro sul tasto -> «Salva collegamento con nome».`;
+    default:
+      return `Non sono riuscito a salvare «${nome}». Tasto destro sul tasto -> «Salva collegamento con nome», oppure il tasto «copia» qui accanto.`;
   }
 }
 
@@ -73,16 +144,32 @@ export default function Registro() {
   // Il distintivo NUOVO deve dire cosa MANCA adesso: sparisce appena
   // il file viene preso (download o copia), e ritorna se poi lo
   // modifico di nuovo (lo sha cambia).
+  // TRE memorie, in ordine: base incorporata -> browser -> server.
+  // La base incorporata serve alla preview STATICA: senza server e con
+  // un riquadro che blocca il localStorage, i distintivi NUOVO
+  // tornerebbero tutti fuori a ogni refresh.
   const [scaricati, setScaricati] = useState<Record<string, string>>(() => {
+    const base: Record<string, string> = { ...scaricatiBase };
+    delete base._note;
     try {
-      return JSON.parse(
+      const locale = JSON.parse(
         localStorage.getItem("isola.scaricati") || "{}",
       ) as Record<string, string>;
+      return { ...base, ...locale };
     } catch {
-      return {};
+      /* localStorage non disponibile: vale la base incorporata */
+      return base;
     }
   });
-  const nuovo = (f: Voce) => f.cambiato && scaricati[f.nome] !== f.sha;
+  // La memoria puo' contenere lo sha COMPLETO (64 hex, cosa scrive
+  // segnaScaricato) oppure il prefisso di 16 hex (formato storico di
+  // data/scaricati.json). Si accettano entrambi: altrimenti il
+  // confronto e' sempre diverso e tutti i file "cambiato" escono NUOVO.
+  const giaVisto = (f: Voce) => {
+    const s = scaricati[f.nome];
+    return s === f.sha || s === f.sha.slice(0, 16);
+  };
+  const nuovo = (f: Voce) => f.cambiato && !giaVisto(f);
   const segnaScaricato = (f: Voce) => {
     try {
       // forma funzionale: nel download di massa le chiamate si
@@ -159,8 +246,10 @@ export default function Registro() {
     lista.forEach((f, i) => {
       window.setTimeout(() => {
         try {
-          if (rotta === false) {
-            scarica(f);
+          // rotta !== true: se la sonda non ha ancora risposto (null)
+          // si preferisce il Blob, che funziona sempre dal bundle.
+          if (rotta !== true) {
+            void scarica(f);
           } else {
             const a = document.createElement("a");
             a.href = `/api/download?nome=${encodeURIComponent(f.nome)}`;
@@ -204,8 +293,17 @@ export default function Registro() {
   const [rotta, setRotta] = useState<boolean | null>(null);
   useEffect(() => {
     let vivo = true;
+    // La sonda deve dire "la rota ESISTE e manda un allegato", non
+    // "il server risponde 200": un SPA fallback risponde index.html a
+    // ogni richiesta e la rota non c'e'. In quel caso (e col 404) rotta
+    // resta false e il download cade sul Blob del bundle.
+    const eAllegato = (r: Response) => {
+      const dis = (r.headers.get("content-disposition") || "").toLowerCase();
+      const tip = r.headers.get("content-type") || "";
+      return dis.includes("attachment") || !/^text\/html/i.test(tip);
+    };
     fetch("/api/download?nome=isola_llm.py", { method: "HEAD" })
-      .then((r) => vivo && setRotta(r.ok))
+      .then((r) => vivo && setRotta(r.ok && eAllegato(r)))
       .catch(() => vivo && setRotta(false));
     return () => {
       vivo = false;
@@ -450,7 +548,17 @@ export default function Registro() {
 
                 <span className="flex shrink-0 items-center gap-1.5">
                   <a
-                    href={ok ? `/api/download?nome=${encodeURIComponent(f.nome)}` : undefined}
+                    /* "Apri in un'altra scheda" non passa da onClick:
+                       l'href deve essere giusto DA SOLO. Senza la rota
+                       (preview statica) si punta al data-URL nel bundle,
+                       che esiste sempre — mai piu' "Not found". */
+                    href={
+                      !ok
+                        ? undefined
+                        : rotta === true
+                          ? `/api/download?nome=${encodeURIComponent(f.nome)}`
+                          : contenuti[f.nome]
+                    }
                     target={inIframe ? "_blank" : undefined}
                     rel={inIframe ? "noopener" : undefined}
                     download={ok ? nomeFile(f) : undefined}
@@ -463,9 +571,16 @@ export default function Registro() {
                       segnaScaricato(f);
                       // rota server assente (preview aperta con vite in
                       // locale): niente server, si scarica dal bundle
-                      if (rotta === false) {
+                      // rota assente (o sonda ancora in corso): niente
+                      // navigazione su /api/download, si scarica dal
+                      // bundle. Così non si finisce su una 404.
+                      if (rotta !== true) {
                         e.preventDefault();
-                        scarica(f);
+                        // l'esito va SEMPRE scritto: se il salvataggio
+                        // non parte, il messaggio dice perche' e come
+                        void scarica(f).then((esito) =>
+                          setMsg(messaggioEsito(esito, nomeFile(f))),
+                        );
                         return;
                       }
                       if (inIframe) {

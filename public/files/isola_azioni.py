@@ -1,6 +1,6 @@
 """
-ISOLA // Motore delle azioni (simulazione narrativa) - v0.7.0
-version: 0.7.0
+ISOLA // Motore delle azioni (simulazione narrativa) - v0.9.6
+version: 0.9.6
 
 FASE 4 / Punto 2: il motore aggiorna isola_stato_corporeo.txt quando un
 passo nomina una stanza (vedi _aggiorna_stanza). Senza uploads_dir non
@@ -40,6 +40,7 @@ import logging
 import random
 import re
 import uuid
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -51,7 +52,7 @@ from isola_cognitive_engine import resolve_house_room, room_chat_label
 LOGGER = logging.getLogger("isola.azioni")
 
 
-ACTION_ENGINE_VERSION = "v0.7.0"
+ACTION_ENGINE_VERSION = "v0.9.6"
 
 
 def utc_now() -> str:
@@ -61,11 +62,65 @@ def utc_now() -> str:
 class EpisodeStatus(str, Enum):
     IN_PROGRESS = "IN_CORSO"
     WAITING_EMI = "IN_ATTESA_DI_EMI"
+    WAITING_DECISION = "IN_ATTESA_DI_DECISIONE"
     COMPLETED = "COMPLETATO"
     CANCELLED = "ANNULLATO"
 
 
 TERMINAL_STATUSES = {EpisodeStatus.COMPLETED.value, EpisodeStatus.CANCELLED.value}
+MAX_PROGRESSIVE_PHASES = 5
+_PHASE_STOPWORDS = {
+    "alla", "allo", "alle", "agli", "della", "dello", "delle", "degli",
+    "nella", "nello", "nelle", "negli", "verso", "dentro", "fuori",
+    "per", "con", "senza", "sulla", "sullo", "sulle", "sugli", "che",
+    "come", "quindi", "ancora", "adesso", "ora", "poi", "fare", "faccio",
+    "inizio", "iniziare", "comincio", "continuo", "proseguo", "passo",
+    "fase", "azione", "attivita", "obiettivo", "fisicamente", "davvero",
+    "mi", "me", "io", "il", "lo", "la", "i", "gli", "le", "un", "una",
+    "uno", "di", "da", "in", "a", "e", "ed", "o", "al", "del", "dalla",
+    "dallo", "dai", "dalle", "suo", "sua", "sue", "suoi", "mio", "mia",
+    "miei", "mie", "isola", "emi", "stanza", "spostarmi", "spostarsi",
+    "muovermi", "muoversi", "camminare", "raggiungere",
+}
+
+
+def _phase_tokens(text: str) -> set[str]:
+    normalizzato = unicodedata.normalize("NFKD", str(text or "").lower())
+    normalizzato = "".join(
+        char for char in normalizzato if not unicodedata.combining(char)
+    )
+    return {
+        token for token in re.findall(r"[a-z0-9]+", normalizzato)
+        if len(token) >= 3 and token not in _PHASE_STOPWORDS
+    }
+
+
+def _phase_similarity(first: str, second: str) -> float:
+    a, b = _phase_tokens(first), _phase_tokens(second)
+    if len(a) < 2 or len(b) < 2:
+        return 0.0
+    common = len(a & b)
+    return max(common / len(a | b), common / min(len(a), len(b)))
+
+def _phase_matches_goal(goal: str, request: str, phase: str,
+                       steps: List[Dict[str, Any]]) -> bool:
+    """Rifiuta fasi senza alcun legame lessicale col compito accettato.
+
+    E' un controllo conservativo: se il legame non e' riconoscibile dai
+    dati disponibili, la fase non viene eseguita. Non prova il successo
+    fisico e non sostituisce la valutazione di Gemma.
+    """
+    obiettivo = _phase_tokens(" ".join((goal, request)))
+    if not obiettivo:
+        return True
+    dettagli = [phase]
+    for step in steps:
+        dettagli.append(str(step.get("display") or ""))
+        meta = step.get("meta") or {}
+        if isinstance(meta, dict):
+            dettagli.extend(str(meta.get(k) or "") for k in ("oggetto", "luogo"))
+    proposta = _phase_tokens(" ".join(dettagli))
+    return not proposta or bool(obiettivo & proposta)
 
 
 @dataclass
@@ -151,23 +206,38 @@ class IsolaActionEngine:
                 "waiting": None,
             }
         waiting = episode.get("waiting")
-        step = None if waiting else self._current_step()
+        staged = bool(episode.get("staged"))
+        status = episode.get("status", "SCONOSCIUTO")
+        step = None if waiting or status == EpisodeStatus.WAITING_DECISION.value else self._current_step()
         if waiting:
             display = waiting.get("display", "Attendo Emi.")
+        elif status == EpisodeStatus.WAITING_DECISION.value:
+            display = episode.get(
+                "decision_display",
+                "Fase completata. Sto valutando come proseguire.",
+            )
         else:
             display = step.display if step else episode.get("final_display", "Azione conclusa.")
+        completati = list(episode.get("completed_steps") or [])
+        indice = int(episode.get("current_index", 0))
+        totale_fase = len(episode.get("plan", []))
+        progress = len(completati) + min(indice, totale_fase)
         return {
-            "status": episode["status"],
+            "status": status,
             "display": display,
             "episode_id": episode["id"],
             "goal": episode["goal"],
-            "progress_current": min(
-                int(episode.get("current_index", 0)) + (0 if waiting else 1),
-                len(episode.get("plan", [])),
-            ),
-            "progress_total": len(episode.get("plan", [])),
+            "progress_current": progress if staged else min(
+                indice + (0 if waiting else 1), totale_fase),
+            # In modalità progressiva il totale futuro è sconosciuto:
+            # non fingiamo di conoscere in anticipo tutti i passaggi.
+            "progress_total": 0 if staged else totale_fase,
             "waiting": waiting,
             "meta": dict(step.meta) if step else {},
+            "staged": staged,
+            "phase_number": int(episode.get("phase_number", 0)),
+            "completed_steps": completati,
+            "phase_goal": str(episode.get("phase_goal") or ""),
         }
 
     # -----------------------------------------------------------------
@@ -227,7 +297,10 @@ class IsolaActionEngine:
     # -----------------------------------------------------------------
     # Avvio di un'azione da un piano generato (e gia' validato)
     # -----------------------------------------------------------------
-    def start_generated(self, plan: Dict[str, Any], requester: str = "emi") -> ActionEvent:
+    def start_generated(self, plan: Dict[str, Any], requester: str = "emi",
+                        richiesta: str = "") -> ActionEvent:
+        # FASE 7: la richiesta ORIGINALE viaggia con l'episodio, cosi' il
+        # resoconto salvato in memoria resta fedele ai dati reali.
         """Avvia un episodio da un piano gia' validato dal pianificatore.
 
         L'eventuale imprevisto e' deciso ORA, in modo simulato: se scatta,
@@ -268,12 +341,20 @@ class IsolaActionEngine:
                     }
                     steps = steps[:after]
 
-        goal = str(plan.get("obiettivo") or "").strip() or "Compiere l'azione richiesta da Emi"
+        # FASE 3: `requester` distingue le azioni GENERATE DA ISOLA da
+        # quelle richieste da Emi. Un'azione nata da una percezione non
+        # e' la risposta a una richiesta: il testo non puo' dirla.
+        autonomo = requester != "emi"
+        goal = str(plan.get("obiettivo") or "").strip() or (
+            "Compiere l'azione decisa da Isola" if autonomo
+            else "Compiere l'azione richiesta da Emi"
+        )
         self._episode = {
             "id": uuid.uuid4().hex,
             "type": "GENERATA",
             "goal": goal,
             "requester": requester,
+            "richiesta": str(richiesta or ""),
             "status": EpisodeStatus.IN_PROGRESS.value,
             "created_at": utc_now(),
             "plan": steps,
@@ -284,10 +365,204 @@ class IsolaActionEngine:
             "completion_text": plan.get("conclusione") or None,
             "final_display": None,
         }
+        avvio = (f"Vado a vedere: {goal}" if autonomo
+                 else f"Accolgo la richiesta di Emi: {goal}")
+        return self._event(True, "EPISODE_CREATED", avvio)
+
+    def start_staged(self, goal: str, requester: str = "emi",
+                     richiesta: str = "", partenza: str = "",
+                     posizione_emi: str = "", ritorno: str = "") -> ActionEvent:
+        """Crea un episodio progressivo senza pre-caricare i gesti futuri.
+
+        L'obiettivo resta stabile nell'episodio. Le fasi operative vengono
+        aggiunte solo dopo una nuova decisione, tramite append_phase().
+        """
+        if self._episode and self._episode.get("status") not in TERMINAL_STATUSES:
+            return self._event(
+                False, "EPISODE_REJECTED",
+                "Sto già facendo qualcosa: finisco prima questo.",
+                reason="active_episode",
+            )
+        obiettivo = str(goal or "").strip()
+        if not obiettivo:
+            return self._event(
+                False, "EPISODE_REJECTED",
+                "Non ho un obiettivo da conservare.",
+                reason="empty_goal",
+            )
+        self._episode = {
+            "id": uuid.uuid4().hex,
+            "type": "STAGED",
+            "goal": obiettivo,
+            "requester": requester,
+            "richiesta": str(richiesta or ""),
+            "partenza": str(partenza or ""),
+            "posizione_emi": str(posizione_emi or ""),
+            "ritorno": str(ritorno or ""),
+            "status": EpisodeStatus.WAITING_DECISION.value,
+            "created_at": utc_now(),
+            "plan": [],
+            "current_index": 0,
+            "step_started": False,
+            "waiting": None,
+            "obstacle": None,
+            "completion_text": None,
+            "final_display": None,
+            "staged": True,
+            "phase_number": 0,
+            "phase_goal": "",
+            "completed_steps": [],
+            "completed_phases": [],
+            "finish_after_phase": False,
+            "waiting": None,
+            "decision_display": (
+                "Obiettivo conservato. In attesa della prima decisione operativa."
+            ),
+        }
         return self._event(
-            True, "EPISODE_CREATED",
-            f"Accolgo la richiesta di Emi: {goal}",
+            True, "STAGED_EPISODE_CREATED",
+            self._episode["decision_display"],
         )
+
+    def append_phase(self, plan: Dict[str, Any]) -> ActionEvent:
+        """Aggiunge soltanto la fase appena decisa a un episodio progressivo."""
+        episode = self._episode
+        if not episode or not episode.get("staged"):
+            return self._event(
+                False, "PHASE_REJECTED",
+                "Non esiste un'attività progressiva da proseguire.",
+                reason="not_staged",
+            )
+        if episode.get("status") != EpisodeStatus.WAITING_DECISION.value:
+            return self._event(
+                False, "PHASE_REJECTED",
+                "Devo prima terminare la fase corrente.",
+                reason="phase_not_ready",
+            )
+        raw_steps = plan.get("passi", []) if isinstance(plan, dict) else []
+        steps = [
+            self._step_from_plan(item)
+            for item in raw_steps if isinstance(item, dict)
+            and str(item.get("testo") or "").strip()
+        ]
+        if not steps:
+            return self._event(
+                False, "PHASE_REJECTED",
+                "La nuova decisione non contiene un passo eseguibile.",
+                reason="empty_phase",
+            )
+        phase_number = int(episode.get("phase_number", 0))
+        if phase_number >= MAX_PROGRESSIVE_PHASES:
+            return self._event(
+                False, "PHASE_REJECTED",
+                f"Limite di {MAX_PROGRESSIVE_PHASES} fasi raggiunto.",
+                reason="phase_limit",
+            )
+        goal_fase = str(
+            plan.get("obiettivo_fase") or plan.get("obiettivo") or ""
+        ).strip()
+        if not plan.get("_finale") and not _phase_matches_goal(
+            str(episode.get("goal") or ""),
+            str(episode.get("richiesta") or ""),
+            goal_fase, steps,
+        ):
+            LOGGER.warning(
+                "Fase fuori obiettivo rifiutata: obiettivo=%s | fase=%s",
+                str(episode.get("goal") or "")[:120], goal_fase[:120],
+            )
+            return self._event(
+                False, "PHASE_REJECTED",
+                "La nuova fase non risulta collegata alla richiesta iniziale. Mi fermo senza eseguirla.",
+                reason="goal_mismatch",
+            )
+        candidato = " ".join(
+            [goal_fase] + [str(step.get("display") or "") for step in steps]
+        )
+        for precedente in episode.get("completed_phases", []):
+            testo_precedente = str(precedente.get("text") or "")
+            similarita = _phase_similarity(candidato, testo_precedente)
+            if similarita >= 0.38:
+                LOGGER.warning(
+                    "Fase ripetitiva rifiutata (similarita %.2f): %s",
+                    similarita, goal_fase[:120],
+                )
+                return self._event(
+                    False, "PHASE_REJECTED",
+                    "Questa fase ripete un'attività già svolta. Mi fermo per evitare di girare in tondo.",
+                    reason="repeated_phase",
+                )
+        episode["phase_number"] = phase_number + 1
+        episode["phase_goal"] = goal_fase
+        episode["finish_after_phase"] = bool(plan.get("_finale", False))
+        episode["plan"] = steps
+        episode["current_index"] = 0
+        episode["step_started"] = False
+        episode["waiting"] = None
+        episode["status"] = EpisodeStatus.IN_PROGRESS.value
+        episode["decision_display"] = ""
+        if plan.get("conclusione"):
+            episode["completion_text"] = str(plan.get("conclusione")).strip()
+        return self._event(
+            True, "PHASE_STARTED",
+            episode["phase_goal"] or f"Avvio fase {episode['phase_number']}",
+        )
+
+    def wait_staged_for_emi(self, question: str) -> ActionEvent:
+        """Sospende la decisione progressiva in attesa di una risposta di Emi."""
+        episode = self._episode
+        if not episode or not episode.get("staged") or episode.get("status") != EpisodeStatus.WAITING_DECISION.value:
+            return self._event(False, "WAIT_REJECTED", "Non posso chiedere chiarimenti ora.")
+        domanda = str(question or "").strip()
+        if not domanda:
+            return self._event(False, "WAIT_REJECTED", "La domanda è vuota.")
+        episode["status"] = EpisodeStatus.WAITING_EMI.value
+        episode["waiting"] = {
+            "type": "CHIARIMENTO_PROGRESSIVO",
+            "since": utc_now(),
+            "display": domanda,
+        }
+        return self._event(True, "WAITING_EMI", domanda)
+
+    def resume_staged_decision(self, note: str = "") -> ActionEvent:
+        """La risposta di Emi riapre la decisione, non riavvia l'episodio."""
+        episode = self._episode
+        waiting = (episode or {}).get("waiting") or {}
+        if (
+            not episode or not episode.get("staged")
+            or episode.get("status") != EpisodeStatus.WAITING_EMI.value
+            or waiting.get("type") != "CHIARIMENTO_PROGRESSIVO"
+        ):
+            return self._event(False, "RESUME_REJECTED", "Non attendo un chiarimento.")
+        episode["waiting"] = None
+        episode["decision_note"] = str(note or "").strip()
+        episode["status"] = EpisodeStatus.WAITING_DECISION.value
+        return self._event(True, "DECISION_RESUMED", "Ho ricevuto la risposta di Emi.")
+
+    def finish_staged(self, display: str = "") -> ActionEvent:
+        """Conclude l'obiettivo dopo che il decisore non richiede altre fasi."""
+        episode = self._episode
+        if (
+            not episode or not episode.get("staged")
+            or episode.get("status") != EpisodeStatus.WAITING_DECISION.value
+        ):
+            return self._event(
+                False, "FINISH_REJECTED",
+                "L'attività non è pronta per essere conclusa.",
+                reason="not_waiting_decision",
+            )
+        if not episode.get("completed_steps"):
+            return self._event(
+                False, "FINISH_REJECTED",
+                "Non è stato ancora completato alcun passo.",
+                reason="nothing_completed",
+            )
+        episode["status"] = EpisodeStatus.COMPLETED.value
+        episode["final_display"] = (
+            str(display or "").strip()
+            or episode.get("completion_text")
+            or "Obiettivo completato."
+        )
+        return self._event(True, "EPISODE_COMPLETED", episode["final_display"])
 
     def resume_generated(self, note: str = "") -> ActionEvent:
         """Emi ha risolto l'imprevisto di un'azione: si riprende."""
@@ -364,7 +639,16 @@ class IsolaActionEngine:
         return self._event(True, "STEP_STARTED", step.display, step=step)
 
     def _aggiorna_stanza(self, step: "ActionStep") -> None:
-        """Un passo puo' nominare una stanza ("vado in cucina").
+        """La posizione di Isola cambia SOLO con un passo di MOVIMENTO.
+
+        Regole (docs/VERIFICA.md sez.24):
+          1. solo intent == "muovi" puo' muovere Isola;
+          2. la destinazione viene SOLO da meta["luogo"];
+          3. MAI dedotta dal testo descrittivo del passo;
+          4. luogo vuoto o non riconosciuto -> posizione INVARIATA;
+          5. per i passi locali (prendi, posa, usa...) luogo e' il posto
+             in cui si svolge l'azione, NON una destinazione: qui viene
+             ignorato del tutto.
 
         Aggiorna isola_stato_corporeo.txt, che e' la FONTE sia per la UI
         (SEZ-05/06) sia per il pensiero ([Dove sei]). Formato INVERIATO:
@@ -375,10 +659,15 @@ class IsolaActionEngine:
         if self.uploads_dir is None:
             return                      # uso standalone: nessun file
         meta = getattr(step, "meta", None) or {}
-        stanza = resolve_house_room(str(meta.get("luogo") or ""),
-                                    str(step.display or ""))
+        if str(meta.get("intent") or "").strip().lower() != "muovi":
+            return                      # non e' un movimento: niente moto
+        luogo = str(meta.get("luogo") or "").strip()
+        if not luogo:
+            return                      # destinazione non dichiarata
+        # nessuna rete di sicurezza sul testo: la regola dice SOLO luogo
+        stanza = resolve_house_room(luogo, "")
         if not stanza:
-            return                      # il passo non nomina una stanza
+            return                      # destinazione non riconosciuta
         etichetta = room_chat_label(stanza)
         percorso = self.uploads_dir / "isola_stato_corporeo.txt"
         try:
@@ -389,10 +678,20 @@ class IsolaActionEngine:
         nuovo = re.sub(r"Isola si trova in [^.]+\.",
                        f"Isola si trova in {etichetta}.",
                        testo, count=1)
+        if not re.search(r"Isola si trova in [^.]+\.", nuovo):
+            # CASO LIMITE (FASE 2): il file esiste ma NON contiene la
+            # frase di Isola — per esempio contiene solo quella di Emi.
+            # La re.sub non ha trovato nulla e il file non era vuoto, si
+            # sarebbe tornati qui senza scrivere mai la posizione di
+            # Isola. La si inserisce in testa, PRESERVANDO tutto il
+            # resto del file. Nessuna posizione di Emi viene inventata.
+            nuovo = f"Isola si trova in {etichetta}. {nuovo}".strip()
         if not nuovo.strip():
-            nuovo = (f"Isola si trova in {etichetta}. "
-                     "Emi si trova in soggiorno. "
-                     "Non sta compiendo alcuna azione fisica.")
+            # NESSUN fallback: senza file si scrive solo la posizione di
+            # Isola. La posizione di Emi non si inventa MAI (principio
+            # epistemico); finche' Emi non la dichiara, il gate la
+            # tiene per "non verificabile".
+            nuovo = f"Isola si trova in {etichetta}."
         if " ".join(nuovo.split()) == " ".join(testo.split()):
             return                      # nessun cambio: nessuna scrittura
         try:
@@ -450,7 +749,8 @@ class IsolaActionEngine:
         episode["step_started"] = False
         episode["current_index"] = int(episode["current_index"]) + 1
 
-        # la posizione segue l'azione (step.meta.luogo o il testo)
+        # la posizione segue SOLO un passo di movimento: la destinazione
+        # viene da meta["luogo"], mai dal testo (docs/VERIFICA.md sez.24)
         self._aggiorna_stanza(step)
 
         # Imprevisto simulato: Isola si ferma dopo il passo indicato e
@@ -471,6 +771,46 @@ class IsolaActionEngine:
             return self._event(True, "WAITING_EMI", obstacle["question"], step=step)
 
         if int(episode["current_index"]) >= len(episode["plan"]):
+            if episode.get("staged"):
+                # Archivia questa fase come realmente completata.
+                fase_completata = list(episode.get("plan") or [])
+                episodio_fase = str(episode.get("phase_goal") or "").strip()
+                episode.setdefault("completed_steps", []).extend(fase_completata)
+                episode.setdefault("completed_phases", []).append({
+                    "number": int(episode.get("phase_number", 1)),
+                    "goal": episodio_fase,
+                    "text": " ".join(
+                        [episodio_fase]
+                        + [str(item.get("display") or "") for item in fase_completata]
+                    ),
+                })
+                numero = int(episode.get("phase_number", 1))
+                fase_finale = bool(episode.get("finish_after_phase"))
+                episode["plan"] = []
+                episode["current_index"] = 0
+                episode["phase_goal"] = ""
+                episode["finish_after_phase"] = False
+                if fase_finale:
+                    episode["status"] = EpisodeStatus.COMPLETED.value
+                    episode["waiting"] = None
+                    episode["final_display"] = (
+                        episode.get("completion_text")
+                        or "Ho completato l'attività e sono tornata."
+                    )
+                    return self._event(
+                        True, "EPISODE_COMPLETED",
+                        episode["final_display"], step=step,
+                    )
+                episode["status"] = EpisodeStatus.WAITING_DECISION.value
+                episode["decision_display"] = (
+                    f"Fase {numero} completata"
+                    + (f": {episodio_fase}" if episodio_fase else "")
+                    + ". Valutazione del prossimo passo necessaria."
+                )
+                return self._event(
+                    True, "PHASE_COMPLETED",
+                    episode["decision_display"], step=step,
+                )
             return self._complete_episode()
         return self._event(True, "STEP_COMPLETED", step.display, step=step)
 

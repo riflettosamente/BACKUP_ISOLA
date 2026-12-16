@@ -88,15 +88,8 @@ print(f"registro.json + src/data/registro.ts scritti: {len(voci)} file, {out['ag
 for v in voci:
     print(f"  {v['tipo']:<13} {v['nome']:<36} v {v['versione'] or '—':<16} {v['byte']:>7} B")
 
-# --- verifica di parita' fra Motore e Function (specchi di stanze/richiamo) ---
-try:
-    import subprocess, sys
-    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "verifica_pari.py")],
-                       capture_output=True, text=True)
-    riga = (r.stdout or "").strip().splitlines()
-    print(riga[-1] if riga else "verifica parita': nessun esito")
-    if r.returncode != 0:
-        for x in riga[1:]:
-            print("   ", x)
-except Exception as e:
-    print("verifica parita' non eseguita:", e)
+# --- verifica di parita' ---
+# Ritirata il giorno in cui sono stati eliminati gli specchi OWUI
+# (owui_tool_*, owui_filter_*, isola_owui_function.py): non c'e' piu'
+# un secondo copione da tenere in parita'. tools/verifica_pari.py e'
+# stato rimosso insieme a loro.

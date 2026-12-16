@@ -1,35 +1,38 @@
 """
-isola_customtkinter.pyw — Shell di avvio di Isola CustomTkinter
-version: 0.13.0
+isola_customtkinter.pyw — Shell di avvio di Isola
+version: 1.3.0
 
-Crea i quattro oggetti, li collega e avvia la finestra. Non contiene
-logica: tutta la coordinazione vive in isola_ui.Controllore.
+Crea i servizi, li collega e avvia la finestra. Non contiene logica:
+tutta la coordinazione vive in isola_controllore.Controllore.
+
+UI
+    La finestra e' isola_finestra_qt_modificato.FinestraQt (PySide6).
+    isola_ui.py resta solo come insieme di costanti e regole condivise
+    (le legge la finestra Qt).
 
 WIREFRAME
     IsolaLLM           -> isola_llm         (gestore unico Gemma)
     Memoria            -> isola_memoria     (SQLite, archivio)
     Conversazione      -> isola_conversazione (prompt + turni)
     Cognizione         -> isola_cognizione  (sottoclasse del motore)
-    Controllore        -> isola_ui          (gate, coda, chat)
-    Finestra           -> isola_ui          (due aree)
+    Controllore        -> isola_controllore  (gate, coda, chat)
+    Finestra           -> isola_finestra_qt_modificato  (PySide6)
 
     Memoria e' UNA SOLA istanza condivisa da Conversazione e
     Cognizione: una sola connessione SQLite, nessun doppio accesso.
+    costruisci() e' l'UNICO punto di creazione dei servizi: nessun
+    modulo lancia una seconda copia di Controllore, memoria, LLM o
+    ponte.
 
-PROIEZIONE DELLA CRONOLOGIA — ATTIVA, SU FILE NOSTRO
-    isola_conversazione.txt resta di OWUI Function: non lo tocca nessuno.
-    Questo shell usa isola_conversazione_ctk.txt (NOME_PROIEZIONE_CTK),
-    che parte VUOTO e si riempie con le nuove conversazioni.
-    OWUI continua a funzionare: due file separati, mai in conflitto.
-    Nessun import storico: il file nostro parte vuoto (decisione Emi).
-    La vecchia sequenza O3 resta valida SOLO se un giorno si volesse
-    scrivere direttamente sul file di OWUI — non e' il nostro caso.
+PROIEZIONE DELLA CRONOLOGIA
+    La proiezione e' isola_conversazione_ctk.txt (NOME_PROIEZIONE_CTK):
+    parte VUOTA e si riempie con le nuove conversazioni. Nessun import
+    storico: e' una scelta di Emi.
 
 USO
-    python isola_customtkinter.pyw
+    python isola_customtkinter.pyw [base_dir]
 
-FASE 5 del progetto Isola CustomTkinter.
-Vedere ANALISI_riutilizzo_cervello.txt v1.9.0, sez. 14 e 34.3.
+Stato e decisioni del progetto: ANALISI_riutilizzo_cervello.txt.
 """
 
 from __future__ import annotations
@@ -46,7 +49,7 @@ from typing import Any, Optional
 sys.dont_write_bytecode = True
 
 from isola_cognizione import Cognizione
-# FASE 4-B: funzioni pure del nucleo, non piu' da MOTORE
+# funzioni pure del nucleo: casa, stanze, accenti
 from isola_cognitive_engine import (
     HOUSE_ROOM_NAMES,
     STOPWORDS,
@@ -56,15 +59,16 @@ from isola_cognitive_engine import (
 )
 from isola_conversazione import Conversazione
 from isola_llm import IsolaLLM
-from isola_memoria import DEFAULT_UPLOADS, Memoria
-from isola_ui import Controllore, TICK_MS
+from isola_memoria import Memoria
+from isola_controllore import Controllore
+from isola_ui import TICK_MS
 
-# --- PROIEZIONE: il nostro file, separato da quello di OWUI ---
+# --- PROIEZIONE: il file di Isola ---
 # Una sola costante, usata da Memoria e dal ponte: se cambia il nome,
 # cambia in UN punto.
 NOME_PROIEZIONE_CTK = "isola_conversazione_ctk.txt"
 
-# --- componenti della FASE 6, opzionali come nel motore originale ---
+# --- componenti opzionali: se uno manca, la finestra degrada da sola ---
 AZIONI_DISPONIBILE = False
 PONTE_DISPONIBILE = False
 PIANIFICATORE_DISPONIBILE = False
@@ -144,7 +148,107 @@ class CicloPonte:
         # Un solo pianificatore alla volta (come la finestra originale:
         # _planner_busy). plan_action puo' richiedere decine di secondi.
         self._pianificatore_occupato = False
+        self._lock_pianificatore = threading.Lock()
         self._thread_pianificatore: Optional[threading.Thread] = None
+        self._rivalutazione_in_corso: set[str] = set()
+        self._controllore: Optional[Any] = None
+        # FASE H24-1: una sola iniziativa autonoma per volta.
+        self._iniziativa_in_corso = False
+
+    def prenota_pianificatore(self) -> bool:
+        """Riserva il planner per l'intero ciclo decisione e avvio."""
+        with self._lock_pianificatore:
+            if self._pianificatore_occupato or self._chiuso.is_set():
+                return False
+            self._pianificatore_occupato = True
+            return True
+
+    def rilascia_pianificatore(self) -> None:
+        with self._lock_pianificatore:
+            self._pianificatore_occupato = False
+
+    def richiedi_rivalutazione(self, episode_id: str) -> bool:
+        """Avvia una rivalutazione per episodio usando il planner condiviso."""
+        episode_id = str(episode_id or "")
+        if (
+            not episode_id or not self.pianificatore or not self.azioni
+            or not self.cognizione or self._chiuso.is_set()
+        ):
+            return False
+        with self._lock_pianificatore:
+            if self._pianificatore_occupato or episode_id in self._rivalutazione_in_corso:
+                return False
+            episodio = self.azioni.episode or {}
+            if episodio.get("id") != episode_id or episodio.get("status") != "IN_ATTESA_DI_DECISIONE":
+                return False
+            self._pianificatore_occupato = True
+            self._rivalutazione_in_corso.add(episode_id)
+        threading.Thread(
+            target=self._rivaluta_fase,
+            args=(episode_id,),
+            daemon=True,
+            name="isola-rivalutazione",
+        ).start()
+        return True
+
+    def _rivaluta_fase(self, episode_id: str) -> None:
+        """Gemma rivaluta obiettivo e contesto; il worker non tocca l'engine."""
+        decisione = None
+        try:
+            episodio = dict(self.azioni.episode or {})
+            if episodio.get("id") != episode_id:
+                return
+            from isola_posizioni import leggi_presenza
+            posizione = leggi_presenza(self.cognizione.uploads_dir).isola or ""
+            completati = [
+                str(p.get("display") or "")
+                for p in (episodio.get("completed_steps") or [])
+                if isinstance(p, dict)
+            ]
+            decision_note = str(episodio.get("decision_note") or "").strip()
+            richiesta = str(episodio.get("richiesta") or "")
+            if decision_note:
+                richiesta += "\nChiarimento successivo di Emi: " + decision_note
+            conversazione = ""
+            memoria = None
+            if self._controllore is not None:
+                try:
+                    conversazione = "\n".join(
+                        ("Emi: " if m.get("role") == "user" else "Isola: ")
+                        + str(m.get("content") or "")
+                        for m in self._controllore.conversazione.storia()
+                    )
+                except Exception:
+                    LOGGER.debug("Cronologia non disponibile per rivalutazione", exc_info=True)
+                memoria = self._controllore.memoria
+            memory_context = ""
+            if memoria is not None:
+                try:
+                    records = memoria.messaggi(origine="azione", limite=5, recenti=True)
+                    memory_context = "\n".join(
+                        str(item.get("testo") or "") for item in records
+                    )
+                except Exception:
+                    LOGGER.debug("Contesto azioni non leggibile", exc_info=True)
+            decisione = self.pianificatore.plan_next_phase(
+                goal=str(episodio.get("goal") or ""),
+                original_request=richiesta,
+                completed_steps=completati,
+                position=posizione,
+                conversation=conversazione,
+                memory_context=memory_context,
+            )
+        except Exception:  # noqa: BLE001
+            LOGGER.exception("Rivalutazione fase fallita")
+        finally:
+            # Accoda l'esito prima di liberare il planner: una nuova
+            # richiesta non deve inserirsi tra decisione e consegna.
+            if self._controllore is not None:
+                self._controllore.accoda_decisione_progressiva(
+                    episode_id, decisione)
+            with self._lock_pianificatore:
+                self._pianificatore_occupato = False
+                self._rivalutazione_in_corso.discard(episode_id)
 
     def _audit_posizione(self) -> None:
         """Discordanze di posizione -> isola_posizione_log.jsonl (Punto 3).
@@ -152,7 +256,8 @@ class CicloPonte:
         Tre sorgenti, come nel motore originale:
           1. isola_stato_corporeo.txt -> la VERITA' (la UI la riscrive al
              click, il motore azioni quando un passo nomina una stanza)
-          2. isola_azione_stato.json  -> la matrice (scritta da OWUI)
+          2. isola_azione_stato.json  -> la matrice (scritta da isola_azioni,
+             posizioni di stanza dalla UI)
           3. l'ultimo messaggio DI ISOLA in chat -> cio' che ha detto
         Scrive SOLO quando l'esito cambia: altrimenti ogni tick
         aggiungerebbe la stessa riga.
@@ -173,7 +278,7 @@ class CicloPonte:
             reale_etichetta = m.group(1).strip() if m else ""
             reale_id = id_per_label.get(reale_etichetta, reale_etichetta)
 
-            # 2) la matrice di azione (scritta da OWUI; qui puo' mancare)
+            # 2) la matrice di azione (scritta da isola_azioni; qui puo' mancare)
             json_room = ""
             try:
                 stato = json.loads(
@@ -228,6 +333,11 @@ class CicloPonte:
     def tick(self) -> list:
         """Un passaggio del ponte. Ritorna i risultati (o [])."""
         self._audit_posizione()
+        # FASE 3 — PRIMO COMPORTAMENTO: la percezione del rumore NON
+        # dipende dai risultati del ponte (e quindi non dipende dal chat
+        # di Emi): parte da sola, finche' le due posizioni sono note e
+        # diverse (docs/VERIFICA.md sez.18).
+        self._percezione_e_movimento()
         if self.ponte is None or self.azioni is None:
             return []
         try:
@@ -401,10 +511,11 @@ class CicloPonte:
     # Dispatch del pianificatore (era IsolaThoughtWindow._dispatch_planner)
     # ------------------------------------------------------------------
     def _valuta_in_thread(self, risultato: Any) -> None:
-        if self._pianificatore_occupato:
-            self._mostra("Isola è già impegnata: nessun nuovo comando.",
-                         "sconosciuto")
-            return
+        with self._lock_pianificatore:
+            if self._pianificatore_occupato:
+                self._mostra("Isola è già impegnata: nessun nuovo comando.",
+                             "sconosciuto")
+                return
 
         testo = risultato.source_text or ""
 
@@ -427,7 +538,12 @@ class CicloPonte:
             return
 
         # 3) IL PIANIFICATORE decide
-        self._pianificatore_occupato = True
+        with self._lock_pianificatore:
+            if self._pianificatore_occupato:
+                self._mostra("Isola è già impegnata: nessun nuovo comando.",
+                             "sconosciuto")
+                return
+            self._pianificatore_occupato = True
         self._thread_pianificatore = threading.Thread(
             target=self._valuta,
             args=(risultato, precedente),
@@ -439,10 +555,22 @@ class CicloPonte:
         """Thread: chiede al pianificatore, poi applica l'esito."""
         outcome = None
         try:
+            # FASE 7b: RETE DI SICUREZZA. In funzionamento normale questo
+            # percorso non si attiva piu' (il Controllore marca ogni
+            # messaggio prima che entri nella proiezione), ma se un
+            # messaggio arrivasse comunque qui deve ricevere la posizione
+            # DI ISOLA come gli altri, mai quella di Emi.
+            try:
+                from isola_posizioni import leggi_presenza
+                pos = (leggi_presenza(self.cognizione.uploads_dir).isola
+                       if self.cognizione else "") or ""
+            except Exception:  # noqa: BLE001
+                pos = ""
             outcome = self.pianificatore.plan_action(
                 risultato.source_text,
                 prior_refusal=precedente,
                 conversation=risultato.context or "",
+                posizione=pos,
             )
         except Exception:  # noqa: BLE001
             LOGGER.exception("Pianificatore fallito")
@@ -450,13 +578,25 @@ class CicloPonte:
         finally:
             self._pianificatore_occupato = False
         try:
-            self._applica_esito(risultato, outcome, precedente)
+            # ORIGINE ESPLEICITA: questo percorso nasce da un MESSAGGIO
+            # DI EMI (risultato del ponte) -> requester="emi". Le azioni
+            # nate da una percezione ambientale NON passano da qui: vanno
+            # da _pianifica_rumore, che chiama start_generated con
+            # requester="isola" (cosi' _salva_resoconto le distingue).
+            self._applica_esito(risultato, outcome, precedente,
+                                origine="emi")
         except Exception:  # noqa: BLE001 — il thread non deve morire
             LOGGER.exception("Applicazione dell'esito del pianificatore fallita")
             self._mostra("Errore nell'applicazione del comando.", "errore")
 
-    def _applica_esito(self, risultato: Any, outcome, precedente=None) -> None:
-        """Porta l'esito sul motore azioni. Nessun widget."""
+    def _applica_esito(self, risultato: Any, outcome, precedente=None,
+                       origine: str = "emi") -> None:
+        """Porta l'esito sul motore azioni. Nessun widget.
+
+        origine: "emi" per una richiesta di Emi (percorso del ponte),
+        "isola" per un'iniziativa autonoma. Serve a start_generated()
+        e quindi a _salva_resoconto() per distinguere le due cose.
+        """
         if outcome is None:
             self._mostra("Pianificatore non raggiungibile: chat normale.",
                          "errore")
@@ -464,11 +604,20 @@ class CicloPonte:
 
         piano = outcome.get("azione")
         if piano:
-            event = self.azioni.start_generated(outcome)
-            self._mostra(
-                event.display if event.ok else event.reason,
-                "azione" if event.ok else "azione_rifiutata",
-            )
+            # FASE 7b: la richiesta ORIGINALE (il testo di Emi da cui e'
+            # nato il piano) resta sull'episodio: serve al resoconto che
+            # viene salvato in memoria al completamento.
+            event = self.azioni.start_generated(
+                outcome,
+                requester=origine,
+                richiesta=str(getattr(risultato, "source_text", "") or ""))
+            # In chat SOLO event.display: event.reason e' un codice
+            # tecnico (active_episode, empty_plan) e va nel log.
+            if not event.ok:
+                LOGGER.info("azione non avviata (%s): %s",
+                            event.reason, event.display)
+            self._mostra(str(event.display or ""),
+                         "azione" if event.ok else "azione_rifiutata")
             return
 
         rifiuto = outcome.get("rifiuto")
@@ -487,6 +636,185 @@ class CicloPonte:
             return
 
         self._mostra("Non è un'azione da compiere.", "non_azione")
+
+    # ------------------------------------------------------------------
+    # FASE 3 — PERCEZIONE E MOVIMENTO VERSO IL RUMORE
+    # (docs/VERIFICA.md sez.18)
+    #
+    # Vincoli rispettati:
+    #  - Isola riceve un SUONO, mai la posizione di Emi
+    #  - nessun segnale dal tentativo di Emi di scrivere in chat
+    #  - nessun messaggio o contenuto di Emi prima dell'incontro
+    #  - movimento con il pianificatore e il motore azioni ESISTENTI
+    #  - nessuna esplorazione autonoma: si va solo verso il rumore
+    # ------------------------------------------------------------------
+    def _percezione_e_movimento(self) -> None:
+        if not (self.pianificatore and self.azioni and self.cognizione):
+            return
+        try:
+            from isola_posizioni import (percezione_sonora,
+                                         ultimo_evento_ambientale)
+
+            # FASE 3b: il rumore nasce da un MOVIMENTO REALE registrato
+            # dalla UI (provenienza + momento). Nessuna simulazione di
+            # Emi: se la UI non ha registrato nulla, non c'e' evento.
+            stimolo = percezione_sonora(
+                self.cognizione.uploads_dir,
+                evento=ultimo_evento_ambientale())
+        except Exception:  # noqa: BLE001 — nessuna percezione, nessun danno
+            return
+        if not stimolo:
+            # stessa stanza o posizione ignota: il rumore e' cessato e la
+            # prossima separazione potra' ripartire da zero
+            self._rumore_percepito = ""
+            return
+        # UNA volta per rumore distinto, mai in parallelo con un altro
+        # lavoro del pianificatore (plan_action richiede decine di secondi)
+        if self._pianificatore_occupato or stimolo == getattr(
+            self, "_rumore_percepito", ""
+        ):
+            return
+        self._rumore_percepito = stimolo
+        with self._lock_pianificatore:
+            if self._pianificatore_occupato:
+                return
+            self._pianificatore_occupato = True
+        threading.Thread(
+            target=self._pianifica_rumore,
+            args=(stimolo,),
+            daemon=True,
+            name="isola-rumore",
+        ).start()
+
+    def _pianifica_rumore(self, stimolo: str) -> None:
+        """Thread: il pianificatore decide se raggiungere il rumore."""
+        # Anche per il rumore: SOLO la posizione di Isola (punto di
+        # partenza). Quella di Emi non viene mai passata.
+        try:
+            from isola_posizioni import leggi_presenza
+
+            pos = leggi_presenza(self.cognizione.uploads_dir).isola or ""
+        except Exception:  # noqa: BLE001
+            pos = ""
+        try:
+            outcome = self.pianificatore.plan_action(
+                stimolo, origine="percezione ambientale", posizione=pos)
+        except Exception:  # noqa: BLE001
+            LOGGER.exception("Pianificatore sul rumore fallito")
+            outcome = None
+        finally:
+            with self._lock_pianificatore:
+                self._pianificatore_occupato = False
+        try:
+            if not outcome or not outcome.get("azione"):
+                return     # Isola ha sentito e non e' andata: nessun moto
+            # il motore azioni ESISTENTE (episodio attivo -> rifiuto) e'
+            # lui a scrivere la posizione passo per passo.
+            # NESSUN ritorno: un'iniziativa autonoma nata da un rumore non
+            # deve far tornare Isola da qualche parte (prepara_ritorno e'
+            # solo nel percorso di chat di Emi).
+            event = self.azioni.start_generated(outcome, requester="isola")
+            if not event.ok:
+                LOGGER.info("rumore: azione non avviata (%s): %s",
+                            event.reason, event.display)
+                if event.reason == "active_episode":
+                    # stava gia' facendo qualcosa: nessun messaggio in
+                    # chat, il rumore si ripresenta al prossimo tick
+                    return
+            self._mostra(str(event.display or ""),
+                         "azione" if event.ok else "azione_rifiutata")
+        except Exception:  # noqa: BLE001
+            LOGGER.exception("Movimento verso il rumore fallito")
+
+    # ------------------------------------------------------------------
+    # FASE H24-1 — INIZIATIVA AUTONOMA DI ISOLA (prima parte)
+    #
+    # Nessun secondo ciclo e nessun secondo worker di pianificazione:
+    # il "quando" lo decide il Controllore nel suo tick, qui si usa lo
+    # STESSO pianificatore, lo STESSO mutex (_pianificatore_occupato) e
+    # lo STESSO motore azioni gia' in uso per Emi e per i rumori.
+    # Le attivita' autonome NON scrivono nella chat di Emi: vivono nel
+    # pannello AZIONE, che legge lo stato del motore.
+    # ------------------------------------------------------------------
+    def _episodio_attivo(self) -> bool:
+        """True se il motore azioni ha gia' un episodio in corso."""
+        try:
+            stato = str((self.azioni.current_view() or {}).get("status") or "")
+        except Exception:  # noqa: BLE001 — meglio non avviare che raddoppiare
+            return True
+        return stato not in ("", "NESSUNA_AZIONE", "COMPLETATO", "ANNULLATO")
+
+    def richiedi_iniziativa(self) -> bool:
+        """Unica porta dell'iniziativa autonoma. True se la richiesta parte.
+
+        Si rifiuta da sola se il pianificatore e' gia' impegnato (Emi o
+        un rumore), se un'attivita' autonoma e' gia' in corso o se c'e'
+        gia' un episodio attivo: mai due richieste concorrenti.
+        """
+        if not (self.pianificatore and self.azioni and self.cognizione):
+            return False
+        if self._pianificatore_occupato or self._iniziativa_in_corso:
+            return False
+        if self._episodio_attivo():
+            return False
+        if self._chiuso.is_set():
+            return False
+        with self._lock_pianificatore:
+            if self._pianificatore_occupato:
+                return False
+            self._iniziativa_in_corso = True
+            self._pianificatore_occupato = True
+        self._thread_pianificatore = threading.Thread(
+            target=self._iniziativa,
+            daemon=True,
+            name="isola-pianificatore",
+        )
+        self._thread_pianificatore.start()
+        return True
+
+    def _iniziativa(self) -> None:
+        """Thread: Gemma sceglie (o non sceglie) un'attivita' autonoma."""
+        try:
+            esito = None
+            try:
+                from isola_posizioni import leggi_presenza
+
+                pos = leggi_presenza(self.cognizione.uploads_dir).isola or ""
+                esito = self.pianificatore.plan_action(
+                    "Ho tempo libero e nessuno mi ha chiesto niente: "
+                    "c'e' qualcosa che va fatto adesso?",
+                    origine="iniziativa",
+                    posizione=pos,
+                )
+            except Exception:  # noqa: BLE001 — il thread non deve morire
+                LOGGER.exception("Pianificatore sull'iniziativa fallito")
+                return
+
+            if not esito or not esito.get("azione"):
+                # scelta libera: non fare nulla non e' un errore
+                LOGGER.info("iniziativa: nessuna attivita' scelta")
+                return
+            if self._episodio_attivo():
+                LOGGER.info("iniziativa: episodio gia' attivo, niente avvio")
+                return
+            # motore azioni ESISTENTE: requester="isola" lo distingue
+            # dalla richiesta di Emi (e dal rumore) nel resoconto.
+            event = self.azioni.start_generated(esito, requester="isola")
+            if not event.ok:
+                LOGGER.info("iniziativa non avviata (%s): %s",
+                            event.reason, event.display)
+                return
+            # NESSUN self._mostra(...): l'iniziativa autonoma non deve
+            # riempire la chat di Emi. Il pannello AZIONE la mostra.
+            LOGGER.info("iniziativa autonoma avviata: %s",
+                        str(esito.get("obiettivo") or "")[:80])
+        except Exception:  # noqa: BLE001
+            LOGGER.exception("Gestione dell'iniziativa autonoma fallita")
+        finally:
+            # Il planner resta occupato fino all'esito di start_generated.
+            with self._lock_pianificatore:
+                self._pianificatore_occupato = False
+                self._iniziativa_in_corso = False
 
     def avvia(self) -> None:
         self._chiuso.clear()
@@ -532,12 +860,11 @@ def costruisci(
     llm = IsolaLLM(**kwargs_llm)
 
     # --- 2. memoria: UNA sola istanza per tutti ---
-    # --- PROIEZIONE SEPARATA: il nostro file, non quello di OWUI ---
-    # OWUI Function continua a scrivere isola_conversazione.txt: a noi
-    # serve un file NOSTRO che parte vuoto e si riempie con le nuove
-    # conversazioni. Nessun import storico: il guard di isola_memoria
-    # (dimensione > 0 and not ha_importato) rifiuta solo un file che ha
-    # gia' contenuto, quindi un file nuovo va scritto senza difesa.
+    # La proiezione e' il file di Isola, gia' scelto da
+    # NOME_PROIEZIONE_CTK: parte vuoto e si riempie con le nuove
+    # conversazioni. Il guard di isola_memoria (dimensione > 0 and not
+    # ha_importato) rifiuta solo un file che ha gia' contenuto, quindi
+    # un file nuovo va scritto senza difesa.
     memoria = Memoria(
         uploads_dir=uploads,
         nome_proiezione=NOME_PROIEZIONE_CTK,
@@ -556,11 +883,11 @@ def costruisci(
         base_dir=str(base), llm=llm, memoria=memoria
     )
 
-    # --- 5. coordinazione: VEDI DOPO LA FASE 6 ---
-    # Il Controllore va creato DOVE azioni viene costruito (FASE 6,
-    # sotto): riferirsi a una variabile locale prima della sua
-    # assegnazione fa scattare UnboundLocalError, per quanto la
-    # variabile "esista" piu' avanti nella stessa funzione.
+    # --- 5. coordinazione: creata piu' SOTTO, dopo le azioni ---
+    # Il Controllore va creato DOVE azioni viene costruito: riferirsi a
+    # una variabile locale prima della sua assegnazione fa scattare
+    # UnboundLocalError, per quanto la variabile "esista" piu' avanti
+    # nella stessa funzione.
 
     # --- 5b. STRUMENTI (Isola - Diario Visivo e Introspezione) ---
     # Il modulo tool e' OWUI ma e' una classe portabile: __init__ fa
@@ -706,23 +1033,24 @@ def costruisci(
                                        "AAAA-MM-GG: legge solo quel giorno.")}},
             _mc.leggi_conversazione),
             ("save_or_update_log",
-             "Salva un resoconto, una decisione o i punti chiave di una "
-             "sessione nel diario delle discussioni.",
+             "Salva un resoconto, una decisione o i punti chiave nel diario "
+             "delle discussioni. Non serve indicare data o numero: c'e' un "
+             "solo file per giornata, e ogni salvataggio dello stesso giorno "
+             "lo aggiorna. Il giorno successivo si apre un nuovo diario.",
              {"content": {"type": "string",
                           "description": "Il testo da salvare."},
-              "numero": {"type": "integer",
-                         "description": "Numero della discussione del giorno."},
               "emotion": {"type": "string",
-                          "description": "Emozione dominante (opzionale)."},
-              "data": {"type": "string",
-                       "description": "Data GG-MM-AAAA (opzionale, oggi se manca)."}},
+                          "description": "Emozione dominante (opzionale)."}},
             _mc.save_or_update_log),
             ("read_log_file",
              "Legge integralmente un file di discussione specifico.",
              {"data": {"type": "string",
-                       "description": "Data GG-MM-AAAA o il nome completo del file."},
+                       "description": "Data GG-MM-AAAA o il nome completo del file "
+                                      "(es. discussione_28-11-2026_2.md): con il "
+                                      "nome il numero si ricava da li'."},
               "numero": {"type": "integer",
-                         "description": "Numero della discussione."}},
+                         "description": "Numero della discussione (opzionale: "
+                                        "1 se manca)."}},
             _mc.read_log_file),
             ("list_memories",
              "Elenca tutti i file di memoria delle discussioni disponibili.",
@@ -858,10 +1186,9 @@ def costruisci(
     except Exception:  # noqa: BLE001 — senza strumenti la chat funziona
         LOGGER.exception("Strumento visione_web non disponibile")
 
-    # --- 5e. STRUMENTO: RICORDI da isola.db (la FONTE, decisione O3) ---
+    # --- 5e. STRUMENTO: RICORDI da isola.db (la FONTE) ---
     # leggi_conversazione legge la PROIEZIONE (tetto 400 righe): qui no.
-    # Registrato qui come gli altri: nessun file nuovo, nessuna modifica
-    # ai tool OWUI consegnati.
+    # Registrato qui come gli altri strumenti, senza file nuovi.
     def _ricordi(limite: int = 50, data: str = "") -> str:
         """Ogni errore diventa STRINGA: il turno non muore mai."""
         try:
@@ -934,7 +1261,7 @@ def costruisci(
     except Exception:  # noqa: BLE001 — senza, la chat funziona lo stesso
         LOGGER.exception("Strumento ricordi_webui non registrato")
 
-    # --- 6. FASE 6: ponte, azioni, pianificatore ---
+    # --- 6. ponte, azioni, pianificatore ---
     # Nessuno di questi e' indispensabile: se uno manca, la chat e
     # il pensiero funzionano lo stesso.
     azioni: Optional[Any] = None
@@ -976,7 +1303,7 @@ def costruisci(
     if azioni is not None and PIANIFICATORE_DISPONIBILE:
         try:
             charter = ""
-            # LO STATUTO VIVE NEL PROMPT 04 (sostituisce isola_statuto.txt).
+            # LO STATUTO VIVE NEL PROMPT 04 in uploads/prompts/.
             # Si cerca per prefisso "04_" o per "STATUTO" nel nome: il nome
             # reale ha l'accento (INTEGRITA' / INTEGRITA'') e non va
             # scritto a mano, altrimenti un refuso lo rende irreperibile.
@@ -987,11 +1314,6 @@ def costruisci(
                     p for p in prompts_dir.glob("*.txt")
                     if p.name.startswith("04_") or "STATUTO" in p.name.upper()
                 )
-            if not candidati:
-                # fallback: il file vecchio, se esiste ancora
-                vecchio = uploads / "isola_statuto.txt"
-                if vecchio.exists():
-                    candidati = [vecchio]
             if candidati:
                 charter = candidati[0].read_text(
                     encoding="utf-8", errors="replace"
@@ -1008,57 +1330,17 @@ def costruisci(
     # SEZ-07 (AZIONE) legge controllore.azioni: passandoglielo qui il
     # pannello mostra lo stato reale invece di "modulo assente".
     # isola_azioni e' opzionale: se None, la finestra degrada da sola.
-    try:
-        controllore = Controllore(
-            cognizione, conversazione, memoria, azioni=azioni
-        )
-    except TypeError:
-        # SCOSTAMENTO DI VERSIONE: isola_ui.py v0.5.0 (quello consegnato
-        # da Emi) non ha ancora il parametro `azioni`, aggiunto in v0.6.0.
-        # Si assegna l'attributo direttamente: funziona con ENTRAMBE le
-        # versioni, senza costringere a riscaricare anche isola_ui.py.
-        controllore = Controllore(cognizione, conversazione, memoria)
-        controllore.azioni = azioni
+    controllore = Controllore(
+        cognizione, conversazione, memoria, azioni=azioni
+    )
 
-    # --- 5g. DESIDERI: l'impulso di Isola verso la SUA chat ---
-    # Il modulo riconosce e deduplica; QUI si decide DOVE si scrive:
-    #   SQLite (la fonte) -> proiezione _ctk -> finestra (SEZ-11).
-    # Nessun POST su localhost:8080: OWUI non c'e' piu'.
-    impulsi = None
-    try:
-        from impulsi_isola import Impulsi
-
-        def _pubblica_desiderio(testo: str) -> str:
-            """Ogni errore diventa STRINGA: il ciclo dei pensieri vive."""
-            try:
-                from datetime import datetime as _dt
-
-                nuovo = memoria.aggiungi(
-                    ts=_dt.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    label="Isola",
-                    testo=testo,
-                    origine="impulso",
-                )
-                if not nuovo:
-                    return "gia' pubblicato"
-                memoria.rigenera_proiezione()
-                # visibile nella finestra: il callback lo installa SEZ-11,
-                # prima dell'avvio resta un no-op
-                controllore._mostra_risposta(testo)
-                return "pubblicato"
-            except Exception as e:  # noqa: BLE001
-                return f"errore: {type(e).__name__}: {e}"
-
-        impulsi = Impulsi(
-            thoughts_file=cognizione.thoughts_file,
-            state_file=uploads / "isola_desideri.jsonl",
-            pubblica=_pubblica_desiderio,
-            log=lambda m: LOGGER.info("[impulsi] %s", m),
-        )
-        controllore.impulsi = impulsi
-    except Exception:  # noqa: BLE001 — senza impulsi la chat funziona
-        LOGGER.exception("Impulsi non disponibili")
-        impulsi = None
+    # --- 5g. DESIDERI: PUBBLICAZIONE AUTOMATICA IN CHAT RIMOSSA ---
+    # (FASE 4c) I desideri restano parte della vita cognitiva di Isola:
+    # la categoria DESIDERIO, il pannello SEZ-11, le intuizioni e gli
+    # archivi .jsonl NON sono toccati. Non viene piu' scritto nulla in
+    # chat senza che Emi lo chieda. impulsi_isola.py resta INTATTO ed
+    # e' usabile solo in manuale (python impulsi_isola.py --una-volta):
+    # nessun altro percorso lo invoca piu'.
 
     # --- EVENTI IN CRONLOGIA (PARTE AC sez.90) ---
     # Il ponte e il pianificatore girano in thread propri: NON toccano i
@@ -1085,6 +1367,21 @@ def costruisci(
         ponte, azioni, pianificatore, cognizione=cognizione,
         mostra=_mostra_in_chat,
     )
+    ciclo_ponte._controllore = controllore
+    controllore.rivalutatore = ciclo_ponte.richiedi_rivalutazione
+    controllore.prenota_pianificatore = ciclo_ponte.prenota_pianificatore
+    controllore.rilascia_pianificatore = ciclo_ponte.rilascia_pianificatore
+
+    # FASE 4 — INGRESSO UNICO (docs/VERIFICA.md sez.22): il messaggio
+    # di Emi viene valutato UNA volta, nel Controllore. Gli servono il
+    # pianificatore (decisione), il ponte (marcatore + annullamento) e
+    # la registrazione dei rifiuti, che resta quella di prima.
+    controllore.ponte = ponte
+    controllore.pianificatore = pianificatore
+    controllore.registra_rifiuto = ciclo_ponte._registra_rifiuto
+    # FASE H24-1: il Controllore decide il "quando", il CicloPonte gia'
+    # esistente esegui con il Suo pianificatore. Nessuna coda propria.
+    controllore.iniziativa = ciclo_ponte.richiedi_iniziativa
 
     return {
         "base_dir": base,
@@ -1141,7 +1438,7 @@ def verifica(pezzi: dict[str, Any]) -> list[tuple[str, bool, str]]:
     out.append(("modello presente", bool(esito_llm.get("modello_presente")),
                 pezzi["llm"].model))
 
-    # --- FASE 6: ponte, azioni, pianificatore (tutti opzionali) ---
+    # --- ponte, azioni, pianificatore (tutti opzionali) ---
     out.append(("azioni disponibili", pezzi["azioni"] is not None,
                 "IsolaActionEngine" if pezzi["azioni"] else "assente"))
     out.append(("ponte chat disponibile", pezzi["ponte"] is not None,
@@ -1197,45 +1494,23 @@ def main(argv: list[str]) -> int:
     print("    -> isola_conversazione.txt resta di OWUI (non toccato)")
     print()
 
-    # --- finestra ---
-    from isola_ui import _costruisci_finestra
+    # --- finestra QT (UI definitiva di Isola) ---
+    # PySide6 e la finestra si importano QUI, dentro main(): costruisci()
+    # resta senza toolkit, quindi i test e ogni uso da script girano
+    # anche senza Qt installato.
+    from isola_finestra_qt_modificato import avvia_applicazione
 
-    controllore: Controllore = pezzi["controllore"]
-    controllore.avvia()
-
-    # FASE 6: il ponte gira in un thread suo, con la cadenza della
-    # finestra originale (2500 ms). Non tocca i widget.
-    pezzi["ciclo_ponte"].avvia()
+    # I pezzi sono GIA' costruiti da costruisci(): qui non si crea
+    # nessun servizio, quindi Controllore, memoria, LLM e ponte restano
+    # UNA SOLA istanza. avvia_applicazione() apre la finestra, avvia
+    # Controllore e ponte e, alla chiusura, spegne tutto nell'ordine.
     print(f"  ponte    : {'attivo' if pezzi['ponte'] else 'assente'}"
           f"  (ogni {INTERVALLO_PONTE_S} s)")
-
-    finestra = _costruisci_finestra(controllore)
-    print(f"  finestra : {finestra.title()}  (tick ogni {TICK_MS} ms)")
-    # Diagnosi markup: se grassetto/italico non si vedono in chat, la
-    # riga qui sotto dice perche' (famiglia senza varianti -> fallback).
-    _mk = getattr(finestra, "markup", None)
-    if isinstance(_mk, dict):
-        print(f"  markup    : famiglia={_mk.get('base')} "
-              f"dim={_mk.get('size')} "
-              f"grassetto={'SI' if _mk.get('bold') else 'NO'}"
-              f"(risolto={_mk.get('peso')}) "
-              f"italic={'SI' if _mk.get('italic') else 'NO'}"
-              f"(risolto={_mk.get('slant')})"
-              + ("  [famiglia senza varianti: usato il font di sistema]"
-                 if _mk.get("fallback") else ""))
+    print(f"  finestra : PySide6 (tick ogni {TICK_MS} ms)")
     print("=" * 62)
     print()
 
-    try:
-        finestra.mainloop()
-    finally:
-        pezzi["ciclo_ponte"].chiudi()
-        controllore.chiudi()
-        pezzi["conversazione"].chiudi()
-        pezzi["memoria"].chiudi()
-        pezzi["llm"].stop()
-        print("Isola arrestata.")
-    return 0
+    return avvia_applicazione(pezzi)
 
 
 if __name__ == "__main__":

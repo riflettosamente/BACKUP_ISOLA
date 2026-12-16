@@ -1,7 +1,7 @@
 """
 isola_cognitive_engine.py — nucleo cognitivo DI ISOLA: vocabolari,
 tassonomie, costanti di casa, funzioni pure E il cervello.
-version: 0.5.0
+version: 0.6.3
 
 ESTRATTO da isola_pensiero.pyw (FASE 4, punto 4-B) con uno script di
 taglio: le funzioni NON sono state riscritte, sono le stesse righe.
@@ -224,12 +224,23 @@ HOUSE_ROOMS = (
     ("studio", "studio", ("studio", "scrivania")),
     ("biblioteca", "biblioteca", ("biblioteca", "libreria", "scaffal")),
     ("giardino", "giardino d'inv.", ("giardino d'inverno", "giardino", "serra", "veranda", "piante")),
-    ("ingresso", "ingresso", ("ingresso", "corridoio", "porta d'ingresso", "entrata", "anticamera")),
+    ("ingresso", "ingresso", ("ingresso", "porta d'ingresso", "entrata", "anticamera")),
 )
 
 
 # --- DEFAULT_ROOM  (isola_pensiero.pyw:500-502, stanza di default) ---
+# ATTENZIONE (FASE 7): e' un valore di VISUALIZZAZIONE. Non deve mai
+# diventare una posizione fisica o una conoscenza attribuita a Isola:
+# chi legge una posizione che non sa, usa POSIZIONE_SCONOSCIUTA.
 DEFAULT_ROOM = "soggiorno"
+
+# FASE 7 — stato ESPlicito quando la posizione di Isola non e' registrata.
+# Silenzio o un generico "in casa" farebbero attribuire a Gemma una
+# posizione non verificata: meglio dirle di non sapere dove si trovi.
+POSIZIONE_SCONOSCIUTA = (
+    "posizione di Isola non registrata: non sai dove ti trovi, "
+    "non assumere alcuna stanza"
+)
 
 
 
@@ -384,7 +395,9 @@ _DIRECTIVE_CONTRACT = (
     "lascialo andare. Formula un'intuizione spontanea, un desiderio da "
     "esplorare, un dubbio o una tensione aperta. Produci soltanto il "
     "pensiero finale, senza mostrare ragionamento interno, e completa "
-    "sempre la frase."
+    "sempre la frase. Un solo nucleo per pensiero: quando l'intuizione "
+    "e' espressa, fermati. Non svilupparla ulteriormente, non elencare "
+    "considerazioni e non aggiungere spiegazioni."
 )
 
 
@@ -1566,6 +1579,38 @@ class IsolaCognitiveEngine:
 
         return best[1]
 
+    @staticmethod
+    def _is_meaningful_intuition(text: str) -> bool:
+        """Evita di archiviare esitazioni o frammenti come tracce interiori.
+
+        Il pensiero originale viene comunque conservato nello storico:
+        questo controllo riguarda soltanto la nascita di un'intuizione.
+        """
+        raw = str(text or "").strip()
+        if not raw:
+            return False
+
+        # Ignora la formattazione Markdown ai soli fini della validazione.
+        plain = re.sub(r"[\*_\x60>#]", " ", raw)
+        plain = re.sub(r"\s+", " ", plain).strip()
+        words = re.findall(r"[a-zàèéìòù]+", strip_accents(plain))
+        if len(words) < 3:
+            return False
+
+        interjections = {
+            "mmm", "mm", "mmh", "mh", "uh", "eh", "ah", "oh",
+            "boh", "beh", "mah", "uff", "ops",
+        }
+        meaningful_words = [word for word in words if word not in interjections]
+        if len(meaningful_words) < 3:
+            return False
+
+        # Una frase breve lasciata palesemente in sospeso non è una traccia.
+        if len(words) <= 4 and re.search(r"(?:\.{2,}|…|[-,:])\s*$", raw):
+            return False
+
+        return True
+
     # -----------------------------------------------------------------
     # Interpretazione semantica del pensiero (Isola si rilegge)
     # -----------------------------------------------------------------
@@ -1652,18 +1697,45 @@ class IsolaCognitiveEngine:
         return " ".join(parts)
 
     def _stato_corporeo(self) -> str:
-        """isola_stato_corporeo.txt, o '' se assente.
+        """isola_stato_corporeo.txt — la posizione DI ISOLA.
+
+        FASE 7: se la posizione MANCA (file assente o frase assente) non
+        torna una stringa vuota — che lascerebbe Gemma senza stato — ma
+        uno stato ESPlicito di posizione sconosciuta. Mai una stanza
+        predefinita, mai un'affermazione generica che suggerisca una
+        posizione non verificata.
 
         UNICO punto di lettura: lo usano il primo pensiero (AVVIO /
         RIPRESA) e ogni pensiero normale ([Dove sei]). Il percorso si
-        deriva da uploads_dir (niente attributi della finestra).
+        deriva da uploads_dir (niente attributi della finestra), quindi
+        rilegge il file A OGNI generazione: dopo un movimento il
+        pensiero successivo riceve gia' la stanza nuova.
         """
         try:
-            return (
+            testo = (
                 self.uploads_dir / "isola_stato_corporeo.txt"
-            ).read_text(encoding="utf-8", errors="replace").strip()
+            ).read_text(encoding="utf-8", errors="replace")
         except OSError:
-            return ""
+            return POSIZIONE_SCONOSCIUTA
+        # FASE 2 — principio epistemico: a Gemma NON arriva la posizione
+        # di Emi. Resta la posizione di Isola e il SUO stato; la posizione
+        # di Emi resta al gate di presenza, che e' interno al sistema.
+        isola = re.search(r"Isola si trova in ([^.]+)\.", testo)
+        if not isola:
+            return POSIZIONE_SCONOSCIUTA
+        # FASE 7b: l'etichetta deve essere una delle 8 stanze REALI.
+        # Qualsiasi altro testo ("corridoio", un refuso, un nome
+        # inventato) NON diventa una posizione: Gemma riceve lo stato
+        # ignoto, mai un nome non verificato.
+        etichetta = isola.group(1).strip()
+        valide = {v.strip().lower() for v in HOUSE_ROOM_NAMES.values()}
+        if etichetta.lower() not in valide:
+            return POSIZIONE_SCONOSCIUTA
+        parti = [f"Isola si trova in {etichetta}."]
+        stato = re.search(r"(Non sta compiendo[^.]*\.)", testo)
+        if stato:
+            parti.append(stato.group(1).strip())
+        return " ".join(parti)
 
     @staticmethod
     def _budgeti_pensiero(modalita: str, max_pensiero: int,
@@ -1786,7 +1858,15 @@ class IsolaCognitiveEngine:
                 ).read_text(encoding="utf-8", errors="replace")
                 m_pos = re.search(r"Isola si trova in ([^.]+)\.", stato)
                 if m_pos:
-                    posizione = m_pos.group(1).strip()
+                    # FASE 7c: STESSA validazione degli altri pensieri:
+                    # mai passare a Gemma una stanza non riconosciuta.
+                    # Se non e' valida il "Sei in ..." non viene scritto
+                    # e [Dove sei] portera' POSIZIONE_SCONOSCIUTA.
+                    candidato = m_pos.group(1).strip()
+                    valide = {v.strip().lower()
+                              for v in HOUSE_ROOM_NAMES.values()}
+                    if candidato.lower() in valide:
+                        posizione = candidato
             except OSError:
                 posizione = ""
             system_prompt = dna
@@ -1819,7 +1899,11 @@ class IsolaCognitiveEngine:
             body_state = self._stato_corporeo()
             user_content += (
                 "\n\n[Il tuo corpo - primo pensiero]\n"
-                f"{body_state or 'Il tuo corpo e in casa, nessuna azione in corso.'}\n"
+                # FASE 7: _stato_corporeo() non torna MAI piu' vuoto (la
+                # posizione sconosciuta e' uno stato esplicito), quindi il
+                # vecchio fallback "in casa" — che suggeriva una posizione
+                # non verificata — non serve piu' e viene rimosso.
+                f"{body_state}\n"
                 "Nell'ultimo scambio o nelle tue tracce c'e' un riferimento al tuo "
                 "corpo? Una parte, un'azione biologica, una sensazione. Se c'e', "
                 "lascia che il primo pensiero nasca da li'. Se non c'e', parti da "
@@ -1868,6 +1952,21 @@ class IsolaCognitiveEngine:
         dove_sono = self._stato_corporeo()
         if dove_sono:
             user_content += f"\n\n[Dove sei]: {dove_sono}"
+
+        # FASE 3 — PRIMO COMPORTAMENTO: percezione locale (docs/VERIFICA.md
+        # sez.18). Il SISTEMA sa dove sono entrambi, ma qui entra SOLO cio'
+        # che Isola puo' percepire: un rumore da indagare quando le stanze
+        # sono diverse, la vista di Emi quando sono insieme. Mai la posizione
+        # di Emi come INFORMAZIONE, e nessun segnale dal chat di Emi.
+        try:
+            from isola_posizioni import percezione_sonora, percezione_visiva
+
+            percezione = (percezione_sonora(self.uploads_dir)
+                          or percezione_visiva(self.uploads_dir))
+        except Exception:  # noqa: BLE001 — nessuna percezione, nessun danno
+            percezione = ""
+        if percezione:
+            user_content += f"\n\n[Percezione]: {percezione}"
 
         payload = {
             "model": self.model_name,
@@ -2029,13 +2128,22 @@ class IsolaCognitiveEngine:
                 # filtro lessicale (rete di sicurezza, invariata).
                 spinta_canonica = intuition_type or ""
                 spinta_libera = (interpretation or {}).get("category_free", "") or ""
-                if spinta_canonica or spinta_libera:
+                if (
+                    (spinta_canonica or spinta_libera)
+                    and self._is_meaningful_intuition(thought_text)
+                ):
                     self._save_or_consolidate_intuition(
                         thought_text,
                         emotion,
                         trigger_source,
                         spinta_canonica or "SCONOSCIUTA",
                         category_free=spinta_libera,
+                    )
+                elif spinta_canonica or spinta_libera:
+                    LOGGER.info(
+                        "Traccia interiore non archiviata: pensiero troppo breve "
+                        "o incompleto (%s)",
+                        thought_text[:80],
                     )
 
                 # Le tracce possono essere nate/promosse/chiuse in questo ciclo:
