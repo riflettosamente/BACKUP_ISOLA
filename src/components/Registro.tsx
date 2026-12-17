@@ -517,14 +517,17 @@ export default function Registro() {
             return (
               <li
                 key={f.nome}
-                className="group flex items-center gap-3 border-b border-[#EFE6D4]/10 py-3 transition-colors duration-150 hover:bg-[#EFE6D4]/[0.04] sm:gap-4"
+                className="group flex flex-wrap items-center gap-3 border-b border-[#EFE6D4]/10 py-3 transition-colors duration-150 hover:bg-[#EFE6D4]/[0.04] sm:flex-nowrap sm:gap-4"
                 title={`${f.data} · sha256 ${f.sha.slice(0, 16)}…`}
               >
                 <span className="num w-7 shrink-0 font-mono text-[0.72rem] text-[#EFE6D4]/35">
                   {String(i + 1).padStart(2, "0")}
                 </span>
 
-                <span className="min-w-0 flex-1 truncate font-mono text-[0.86rem] text-[#EFE6D4]">
+                {/* su schermi stretti il nome va a capo sulla prima riga
+                    (basis-full) e i pulsanti scendono sotto: mai un nome
+                    di file ridotto a 30px. Da sm in su, riga singola. */}
+                <span className="min-w-0 grow shrink basis-[calc(100%_-_2.5rem)] truncate font-mono text-[0.86rem] text-[#EFE6D4] sm:basis-auto">
                   {nomeFile(f)}
                 </span>
 

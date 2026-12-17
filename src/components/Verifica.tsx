@@ -68,8 +68,67 @@ export default function Verifica() {
     return () => io.disconnect();
   }, [html]);
 
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const avvisa = (t: string) => {
+    setMsg(t);
+    window.setTimeout(() => setMsg(null), 4000);
+  };
+
+  const copia = async () => {
+    try {
+      await navigator.clipboard.writeText(testo);
+      avvisa("✓ docs/VERIFICA.md intero negli appunti");
+    } catch {
+      avvisa("Copia bloccata dal browser: apri la pagina a tutta pagina e riprova.");
+    }
+  };
+
+  const scarica = () => {
+    const url = URL.createObjectURL(
+      new Blob([testo], { type: "text/markdown;charset=utf-8" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "VERIFICA.md";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    avvisa("✓ VERIFICA.md salvato");
+  };
+
   return (
-    <div className="mx-auto grid w-full max-w-[74rem] grid-cols-1 gap-10 px-6 py-10 sm:px-8 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12">
+    <>
+      {/* barra del documento: quante righe sono, e due vie per leggerle
+          pure fuori dalla pagina (il testo NON viene tagliato) */}
+      <div className="mx-auto w-full max-w-[74rem] px-6 pt-10 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE6D4]/15 pb-4">
+          <p className="label text-[#B08A55]">Isola · verifica</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => void copia()}
+              className="label border border-[#B08A55]/70 px-3.5 py-2 text-[#B08A55] transition-colors duration-150 hover:bg-[#B08A55] hover:text-[#08171A]"
+            >
+              copia il md
+            </button>
+            <button
+              onClick={scarica}
+              className="label border border-[#EFE6D4]/25 px-3.5 py-2 text-[#EFE6D4]/70 transition-colors duration-150 hover:border-[#B08A55] hover:text-[#B08A55]"
+            >
+              ↓ salva verifica.md
+            </button>
+          </div>
+        </div>
+        <p className="num mt-3 font-mono text-[0.72rem] text-[#EFE6D4]/45">
+          docs/VERIFICA.md · {testo.split("\n").length.toLocaleString("it-IT")} righe ·{" "}
+          {new TextEncoder().encode(testo).length.toLocaleString("it-IT")} caratteri ·{" "}
+          {sezioni.length} sezioni nell'indice
+          {msg && <span className="ml-3 text-[#C4562A]">{msg}</span>}
+        </p>
+      </div>
+
+    <div className="mx-auto grid w-full max-w-[74rem] grid-cols-1 gap-10 px-6 pt-8 pb-10 sm:px-8 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12">
       {/* Indice: nascosto sotto lg, dove la colonna non ci sta */}
       <nav
         aria-label="Indice del documento"
@@ -111,5 +170,6 @@ export default function Verifica() {
           l'intestazione non resta sotto il bordo */}
       <style>{`#verifica-doc h2 { scroll-margin-top: 1.5rem; }`}</style>
     </div>
+    </>
   );
 }

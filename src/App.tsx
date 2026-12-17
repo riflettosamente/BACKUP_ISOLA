@@ -1,20 +1,24 @@
 import { useState } from "react";
-import Registro from "./components/Registro";
+import Sorgenti from "./components/Sorgenti";
 import Verifica from "./components/Verifica";
 
-type Scheda = "registro" | "verifica";
+type Scheda = "sorgenti" | "verifica";
 
+// Due contenuti e due larghezze: il foglio delle sorgenti affianca
+// indice e codice (78rem), il documento di verifica ha tabelle larghe
+// (74rem). Il Registro e' stato tolto: non parla piu' del progetto.
 const SCHEDE: { id: Scheda; etichetta: string }[] = [
-  { id: "registro", etichetta: "registro" },
+  { id: "sorgenti", etichetta: "sorgenti" },
   { id: "verifica", etichetta: "verifica" },
 ];
 
-export default function App() {
-  const [scheda, setScheda] = useState<Scheda>("registro");
+const LARGHEZZA: Record<Scheda, string> = {
+  sorgenti: "max-w-[78rem]",
+  verifica: "max-w-[74rem]",
+};
 
-  // Il registro sta in 54rem (una colonna stretta, da catalogo);
-  // il documento si allarga a 74rem perché ha tabelle larghe.
-  const larghezza = scheda === "verifica" ? "max-w-[74rem]" : "max-w-[54rem]";
+export default function App() {
+  const [scheda, setScheda] = useState<Scheda>("sorgenti");
 
   return (
     <div className="relative min-h-screen bg-[#08171A] text-[#EFE6D4]">
@@ -29,7 +33,7 @@ export default function App() {
 
       <header className="relative border-b border-[#EFE6D4]/12">
         <div
-          className={`mx-auto flex w-full ${larghezza} items-center justify-between gap-6 px-6 py-4 sm:px-8`}
+          className={`mx-auto flex w-full ${LARGHEZZA[scheda]} items-center justify-between gap-6 px-6 py-4 sm:px-8`}
         >
           <span className="label text-[#EFE6D4]">Isola</span>
 
@@ -57,20 +61,20 @@ export default function App() {
       </header>
 
       <main className="relative">
-        {scheda === "registro" ? <Registro /> : <Verifica />}
+        {scheda === "sorgenti" ? <Sorgenti /> : <Verifica />}
       </main>
 
       <footer className="relative border-t border-[#EFE6D4]/12">
         <div
-          className={`mx-auto flex w-full ${larghezza} flex-col gap-2 px-6 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-8`}
+          className={`mx-auto flex w-full ${LARGHEZZA[scheda]} flex-col gap-2 px-6 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-8`}
         >
           <p className="font-display text-[1.5rem] leading-none font-black tracking-[-0.02em] text-[#EFE6D4]">
             Isola<span className="text-[#B08A55]">.</span>
           </p>
           <p className="max-w-[34rem] font-mono text-[0.72rem] leading-relaxed text-[#EFE6D4]/45">
-            {scheda === "registro"
-              ? "registro generato da files/registro.json · la versione è letta dal file stesso · nessun contenuto viene mostrato qui."
-              : "docs/VERIFICA.md · analisi statica del progetto · nessun file sorgente è stato modificato durante la verifica."}
+            {scheda === "sorgenti"
+              ? "sorgenti prese da /isola · modificate un .py e ricarica: l'indice si rilegge da solo."
+              : "docs/VERIFICA.md · analisi completa del progetto · il testo è integralmente qui, nessun taglio."}
           </p>
         </div>
       </footer>
