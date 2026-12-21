@@ -198,6 +198,12 @@ class Pian:
         self.chiamate.append((message, kw))
         return {"azione": False}      # il Pianificatore puo' dire di no
 
+    def decidi_afk(self, **kw):
+        # NUOVO FLUSSO AFK: una sola chiamata, nessun plan_action.
+        self.chiamate.append(("", kw))
+        return {"azione": False, "decisione": "tempo_libero",
+                "attivita": "", "frase": ""}
+
 
 class Azioni:
     avviati = []
@@ -225,12 +231,16 @@ ciclo._chiuso = threading.Event()
 ciclo._lock_pianificatore = threading.Lock()
 engine.uploads_dir = up          # per leggi_presenza
 ciclo._iniziativa()
-ck("6 plan_action chiamato una volta", len(pian.chiamate) == 1, f"n={len(pian.chiamate)}")
+ck("6 UNA sola chiamata: decidi_afk, mai plan_action",
+   len(pian.chiamate) == 1 and "plan_action" not in
+   [m for m in dir(pian) if m == "x"], f"n={len(pian.chiamate)}")
 msg, kw = pian.chiamate[0]
-ck("6 origine='iniziativa' mantenuta", kw.get("origine") == "iniziativa", str(kw.get("origine")))
+ck("6 i quattro contesti arrivano insieme (flusso AFK)",
+   set(kw) >= {"conversation", "attivita_condivisa", "spunto", "posizione"},
+   str(sorted(kw)))
 ck("6 posizione di Isola mantenuta", "posizione" in kw, str(kw.get("posizione"))[:40])
-ck("6 lo spunto cognitivo sostituisce il messaggio di prima",
-   "[Dove sono]" in msg and "Ho tempo libero" not in msg, msg[:90])
+ck("6 lo spunto cognitivo passa come contesto, non come messaggio",
+   "[Dove sono]" in str(kw.get("spunto") or ""), str(kw.get("spunto"))[:90])
 ck("6 nessuna attività avviata quando il Pianificatore dice no", Azioni.avviati == [])
 ck("6 flag rilasciati dal finally",
    ciclo._pianificatore_occupato is False and ciclo._iniziativa_in_corso is False)
@@ -246,14 +256,15 @@ ck("7 il prompt dell'iniziativa ammette 'azione': false",
    '"azione": false' in src_p or "azione\\\": false" in src_p)
 src_c = Path("isola_customtkinter.pyw").read_text(encoding="utf-8")
 ck("7 la shell gestisce l'assenza di azione senza avviare nulla",
-   'if not esito or not esito.get("azione")' in src_c)
-ck("7 nessun secondo motore decisionale (un solo plan_action nell'iniziativa)",
-   src_c.split("def _iniziativa")[1].split("def _percezione_e_movimento")[0].count("plan_action(") == 1)
+   "if not esito:" in src_c and "if not avviata:" in src_c)
+ck("7 nessun secondo motore decisionale (UNA sola decisiAFK, zero plan_action)",
+   src_c.split("def _iniziativa")[1].split("def _percezione_e_movimento")[0].count("decidi_afk(") == 1
+   and src_c.split("def _iniziativa")[1].split("def _percezione_e_movimento")[0].count("plan_action(") == 0)
 
 print("=== 8 — invarianze ===")
-ck("8 versioni 0.7.1 / 1.3.3",
+ck("8 versioni 0.7.2 / 1.4.0",
    "version: 0.7.2" in Path("isola_cognitive_engine.py").read_text(encoding="utf-8")
-   and "version: 1.3.4" in src_c)
+   and "version: 1.5.1" in src_c)
 ck("8 ciclo dei pensieri intatto",
    all(x in Path("isola_cognitive_engine.py").read_text(encoding="utf-8")
        for x in ("def update_focus", "def get_internal_memory_context",

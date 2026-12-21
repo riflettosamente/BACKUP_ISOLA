@@ -1,6 +1,12 @@
 """
 isola_finestra_qt.py — la finestra di Isola in Qt (PySide6)
-version: 0.8.1
+version: 1.0.0
+
+1.0.0 — TAB AZIONI A DECISIONE SINGOLA
+  Mostra solo obiettivo e frase completa di Gemma, senza fasi,
+  passaggi, numerazioni o contatori. Il motore conserva i passi
+  esclusivamente per eseguirli e aggiornare la posizione.
+  _set_stanza registra il cambio stanza reale di Emi per la percezione.
 
 0.8.1 — SCRITTURA ATOMICA DELLA POSIZIONE (docs/VERIFICA.md, A1)
   scrivi_posizione() scrive isola_stato_corporeo.txt con temp + fsync +
@@ -252,27 +258,65 @@ PREPARA_BLOCCHI = getattr(
 
 
 def _blocchi_markup(testo) -> list:
-    """Testo -> [[(pezzo, tag)], ...] con i delimitatori gia' rimossi.
+    """Testo -> [[(pezzo, tag)], ...] con gli a capo ORIGINALI conservati.
 
-    tollera entrambi i formati che arrivano dai due percorsi possibili:
-    _prepara_blocchi (che segmenta gia' lui) e uno splitter grezzo che
-    restituisce stringhe. Le righe vuute si scartano: un segmento vuoto
-    a schermo non serve.
+    0.9.1 — non passa piu' da PREPARA_BLOCCHI: quello strip i paragrafi
+    (re.split su blank line + .strip()) e, nelle frasi piu' lunghe dei
+    300 caratteri, rifonde i pezzi con uno SPAZIO — quindi i ritorni a
+    capo di Gemma sparivano e la scrittura del fumetto compensava
+    inserendo \\n\\n ARTIFICIALI fra blocchi consecutivi (spazi vuoti
+    che nel testo originale non c'erano).
+
+    Ora il testo viene spezzato solo dove e' spezzato davvero:
+      1) ai paragrafi, con il separatore ATTACCATO in coda al blocco;
+      2) alle frasi oltre i 300 caratteri, per tagli sull'ORIGINALE:
+         l'unione dei pezzi e' il testo di partenza, carattere per
+         carattere (nessuna aggiunta, nessuna rimozione).
+    Le righe vuote si scartano; il markup (*grassetto*, *corsivo*) resta
+    gestito da SEGMENTI come prima.
     """
-    try:
-        grezzi = list(PREPARA_BLOCCHI(testo))
-    except Exception:  # noqa: BLE001
-        grezzi = []
+    import re                                    # locale: il modulo viene
+    grezzo = str(testo or "")                    # estratto a parte dai
+    if not grezzo.strip():                       # test statici
+        return []
+
+    # 1) paragrafi, con il separatore originale in coda al blocco
+    parti = re.split(r"(\n[ \t]*\n)", grezzo)
+    paragrafi: list[str] = []
+    for i in range(0, len(parti), 2):
+        blocco = parti[i]
+        if i + 1 < len(parti):
+            blocco += parti[i + 1]               # "\n\n" originale
+        if blocco.strip():
+            paragrafi.append(blocco)
+
+    # 2) frasi lunghe: tagli sull'originale, mai riscritture
+    def _spezza(paragrafo: str, max_chars: int = 300) -> list[str]:
+        if len(paragrafo) <= max_chars:
+            return [paragrafo]
+        pezzi, resto = [], paragrafo
+        while len(resto) > max_chars:
+            finestra, taglio = resto[:max_chars], None
+            for i, ch in enumerate(finestra):
+                if ch in ".!?…" and (i + 1 >= len(finestra)
+                                     or finestra[i + 1].isspace()):
+                    taglio = i + 1
+            if taglio is None or taglio < max_chars // 2:
+                taglio = max_chars              # nessuna frase: taglio netto
+            pezzi.append(resto[:taglio])
+            resto = resto[taglio:]
+        if resto:
+            pezzi.append(resto)
+        return pezzi
+
     out: list[list] = []
-    for b in grezzi:
-        if isinstance(b, list) and b and isinstance(b[0], tuple):
-            pezzi = b                      # gia' [(testo, tag)]
-        else:
-            pezzi = SEGMENTI(b)            # stringa grezza (o fallback)
-        if pezzi:
-            out.append(pezzi)
+    for paragrafo in paragrafi:
+        for pezzo in _spezza(paragrafo):
+            segmenti = SEGMENTI(pezzo)
+            if segmenti:
+                out.append(segmenti)
     if not out:
-        out = [s for s in (SEGMENTI(x) for x in SPEZZA_FRASI(testo)) if s]
+        out = [s for s in (SEGMENTI(x) for x in SPEZZA_FRASI(grezzo)) if s]
     return out
 
 
@@ -1228,7 +1272,9 @@ class FinestraQt(QMainWindow):
         # l'animazione (si rivelano segmenti gia' senza * e __).
         blocchi = _blocchi_markup(testo)
         usa_html = any(tag is not None for b in blocchi for _, tag in b)
-        testo_pieno = "\n\n".join("".join(t for t, _ in b) for b in blocchi) or testo
+        # 0.9.1 — i blocchi contengono gia' i separatori originali:
+        # concatenarli con "" ricostruisce il testo di Gemma per intero.
+        testo_pieno = "".join(t for b in blocchi for t, _ in b) or testo
         f._testo_pieno = testo_pieno
         f._usa_html = usa_html
         f._segmenti_visibili = []
@@ -1236,10 +1282,8 @@ class FinestraQt(QMainWindow):
         f.setTextFormat(
             Qt.TextFormat.RichText if usa_html else Qt.TextFormat.PlainText)
         if not anima:
-            for idx, b in enumerate(blocchi):
-                if idx > 0:
-                    f._segmenti_visibili.append(("\n\n", None))
-                    f._testo_visibile += "\n\n"
+            # 0.9.1 — come sopra: nessun "\n\n" artificiale fra blocchi.
+            for b in blocchi:
                 for pezzo, tag in b:
                     f._segmenti_visibili.append((pezzo, tag))
                     f._testo_visibile += pezzo
@@ -1363,9 +1407,9 @@ class FinestraQt(QMainWindow):
         totale = LUNGHEZZA(segmenti)
         fine = min(totale, pos + ANIM_PASSO)
         try:
-            if pos == 0 and indice > 0:
-                fumetto._segmenti_visibili.append(("\n\n", None))
-                fumetto._testo_visibile += "\n\n"
+            # 0.9.1 — NESSUN separatore artificiale fra blocchi: i paragrafi
+            # e gli a capo originali viaggiano dentro i blocchi (vedi
+            # _blocchi_markup), quindi qui si scrive solo il testo.
             for pezzo, tag in _fetta_segmenti(segmenti, pos, fine):
                 fumetto._segmenti_visibili.append((pezzo, tag))
                 fumetto._testo_visibile += pezzo
@@ -1402,7 +1446,14 @@ class FinestraQt(QMainWindow):
             return                      # id sconosciuto: nessuna scrittura
         try:
             uploads = Path(self.ctrl.cognizione.uploads_dir)
+            precedente_emi = ""
+            if str(chi or "").strip().lower() == "emi":
+                from isola_posizioni import leggi_presenza
+                precedente_emi = leggi_presenza(uploads).emi or ""
             scrivi_posizione(uploads, chi, etichetta)
+            if str(chi or "").strip().lower() == "emi":
+                from isola_posizioni import registra_spostamento_emi
+                registra_spostamento_emi(precedente_emi, etichetta)
         except Exception:  # noqa: BLE001
             return
         self._aggiorna_pannelli(forza=True)
@@ -1718,6 +1769,85 @@ class FinestraQt(QMainWindow):
         fase_numero = int(vista.get("phase_number") or episodio.get("phase_number") or 0)
         obiettivo_fase = str(vista.get("phase_goal") or episodio.get("phase_goal") or "").strip()
         requester = str(episodio.get("requester") or "emi").strip().lower()
+
+        # RIORGANIZZAZIONE AFK (0.9.0) — blocco compatto che SOSTITUISCE
+        # la decisione precedente: nessun accumulo di passi o cronologie.
+        # Le azioni richieste da Emi non entrano in questo ramo e
+        # mantengono la vista attuale.
+        afk = getattr(self.ctrl, "afk", None)
+        episodio_afk = str(episodio.get("type") or "") == "AFK"
+        if isinstance(afk, dict) and (episodio_afk or not episodio):
+            decisione = ("attività condivisa"
+                         if str(afk.get("decisione")) == "condivisa"
+                         else "tempo libero")
+            attivita_afk = str(afk.get("attivita") or "nessuna attività")
+            frase_afk = str(afk.get("frase") or "").strip()
+            stato_afk = str(afk.get("stato") or stato_leggibile)
+            self.etichetta_azione_stato.setText(stato_afk)
+            self.etichetta_azione.setText(frase_afk or attivita_afk)
+            if lay is None:
+                return
+            firma_afk = ("afk", decisione, attivita_afk, frase_afk, stato_afk)
+            if forza or getattr(self, "_firma_azione", None) != firma_afk:
+                self._firma_azione = firma_afk
+                self._svuota(lay)
+                lay.addWidget(self._titolo_gruppo(
+                    "DECISIONE AUTONOMA (AFK)", QT_ON))
+                lay.addWidget(self._riga_memoria(
+                    "Decisione", decisione, stato_afk, QT_OFF))
+                lay.addWidget(self._riga_memoria(
+                    "Attività scelta", attivita_afk,
+                    str(afk.get("quando") or ""), QT_OFF))
+                lay.addWidget(self._riga_memoria(
+                    "Isola", frase_afk or "—", "", QT_ACCENTO))
+                lay.addStretch()
+            return
+
+        # TAB AZIONI a decisione singola: mostra soltanto l'attività
+        # scelta da Gemma. I passi restano nel motore per l'esecuzione,
+        # ma non diventano una cronologia o una lista di fasi nella UI.
+        obiettivo = str(vista.get("goal") or episodio.get("goal") or "").strip()
+        frase = str(episodio.get("frase") or "").strip()
+        if stato in ("COMPLETATO", "ANNULLATO"):
+            frase = str(episodio.get("final_display") or frase or obiettivo).strip()
+        if not frase:
+            frase = obiettivo or display_raw
+        autonoma = requester != "emi"
+        origine = "Iniziativa autonoma di Isola" if autonoma else "Richiesta di Emi"
+        self.etichetta_azione.setText(frase)
+        firma_unica = (
+            "decisione_unica", vista.get("episode_id"), stato,
+            obiettivo, frase, origine,
+        )
+        if not forza and getattr(self, "_firma_azione", None) == firma_unica:
+            return
+        self._firma_azione = firma_unica
+        self._svuota(lay)
+        if stato == "IN_CORSO":
+            col_stato = QT_ACCENTO
+        elif stato == "IN_ATTESA_DI_EMI":
+            col_stato = QT_WARN
+        elif stato == "COMPLETATO":
+            col_stato = QT_VERDE
+        elif stato == "ANNULLATO":
+            col_stato = QT_OFF
+        else:
+            col_stato = QT_OFF
+        lay.addWidget(self._titolo_gruppo("ATTIVITÀ", col_stato))
+        if stato == "NESSUNA_AZIONE" and not obiettivo:
+            lay.addWidget(self._scheda(
+                "Nessuna attività fisica in corso.", QT_OFF,
+                "In attesa di Emi o di una decisione autonoma di Isola.",
+                spenta=True))
+        else:
+            lay.addWidget(self._riga_memoria(
+                obiettivo or origine, origine, stato_leggibile, col_stato))
+            lay.addWidget(self._scheda(
+                frase, col_stato,
+                "Decisione di Isola" if autonoma else "Attività scelta da Isola"))
+        lay.addStretch()
+        return
+
         richiesta = str(episodio.get("richiesta") or "").strip()
         obiettivo = str(vista.get("goal") or episodio.get("goal") or "").strip()
         idx_corr = int(episodio.get("current_index") or 0)
@@ -1789,9 +1919,9 @@ class FinestraQt(QMainWindow):
         if progressivo:
             if completati_progressivi or piano:
                 lay.addSpacing(6)
-                lay.addWidget(self._titolo_gruppo(
-                    f"PASSAGGI REGISTRATI  ·  {len(completati_progressivi)} completati",
-                    QT_MUTED))
+                # 0.9.2 — niente intestazione tecnica "PASSAGGI
+                # REGISTRATI": i passaggi completati si presentano da soli
+                # con il loro testo e i loro dettagli.
                 for i, p in enumerate(completati_progressivi, start=1):
                     if not isinstance(p, dict):
                         continue

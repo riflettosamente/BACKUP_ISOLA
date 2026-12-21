@@ -1,6 +1,51 @@
 """
-ISOLA // Motore delle azioni (simulazione narrativa) - v0.9.7
-version: 0.9.7
+ISOLA // Motore delle azioni (simulazione narrativa) - v0.12.0
+version: 0.12.0
+
+0.12.0 — DECISIONE UNICA E SOSTITUZIONE
+  start_generated conserva la frase di Gemma per il TAB AZIONI.
+  cancel() salva il residuo condiviso prima di interrompere un episodio.
+
+0.11.0 — METODO AFK PER LE INIZIATIVE AUTONOME
+  start_afk(goal, descrizione, condivisa): UN obiettivo, UN solo
+  passo corrente, nessuna pianificazione progressiva. SEPARATO da
+  start_generated/start_staged (richieste di Emi), che restano
+  invariati. Controlli di validazione IDENTICI: episodio gia'
+  attivo rifiutato, obiettivo obbligatorio, passo costruito con
+  _step_from_plan (nessuna scorciatoia).
+0.10.3 — GOAL_MISMATCH SU RIFORMULAZIONE (test 2)
+  _phase_matches_goal(): dopo il confronto esatto dei token,
+  confronto dei PREFISSI di 4 caratteri. «osservazione» vs
+  «osservare», «immagini» vs «immagine» non sono piu' un
+  disallineamento: la fase che riformula il compito passa.
+  Una fase davvero estranea resta rifiutata (nessun prefisso in
+  comune). _phase_similarity (repeated_phase) INVARIATA.
+
+0.10.1 — CICLO DI VITA: IL PASSAGGIO NON E' UNA CHIUSURA
+  Chiarimento di Emi: una NUOVA AZIONE non chiude l'attivita' condivisa.
+  - prosecuzione/ampliamento (piano con condivisa=true): resta aperta,
+    nessun segnale; il residuo viene riscritto al completamento;
+  - cambio di attivita' (piano con condivisa=false): nuova funzione di
+    modulo segna_passaggio_attivita() aggiunge il campo "passaggio" al
+    residuo CONSERVANDO tutto il resto: l'attivita' resta aperta;
+  - conclusione: solo dichiarazione esplicita di Emi (isola_controllore),
+    che toglie la chiave.
+  Nessuna nuova chiave di stato alternativa: stesso file, stessa chiave.
+
+0.10.0 — ATTIVITA' CONDIVISA CHE SOVVIVE ALL'EPISODIO (docs/VERIFICA.md, sez. 2.2)
+  Il Pianificatore puo' dire che un'attivita' e' fatta INSIEME a Emi:
+  il campo "condivisa" arriva sul piano e viene copiato sull'episodio
+  da start_generated() e start_staged(). Quando l'episodio FINISCE,
+  _salva_attivita_condivisa() scrive lo stato residuo nella CHIAVE
+  "attivita_condivisa" di isola_azione_stato.json — il file gia'
+  esistente, nessun file nuovo, nessuna tabella, nessun worker.
+  La conclusione di un episodio operativo NON chiude l'attivita'
+  condivisa: la chiude SOLO il Controllore, e soltanto su dichiarazione
+  ESPPLICITA di Emi, togliendo la chiave. (La seconda via che questa
+  riga citava in origine — "o nuova azione esplicita di Emi" — e' stata
+  REVOCATA: vedi 0.10.1 e docs/VERIFICA.md sez. 3.)
+  Nuove funzioni di modulo: leggi_attivita_condivisa(),
+  chiudi_attivita_condivisa() (scrittura atomica temp + os.replace).
 
 0.9.7 — SCRITTURA ATOMICA DELLA POSIZIONE (docs/VERIFICA.md, A1)
   _aggiorna_stanza() scrive isola_stato_corporeo.txt con temp + fsync +
@@ -58,10 +103,124 @@ from typing import Any, Dict, List, Optional
 
 from isola_cognitive_engine import resolve_house_room, room_chat_label
 
+# ---------------------------------------------------------------------
+# ATTIVITA' CONDIVISA — stato residuo in isola_azione_stato.json
+# (docs/VERIFICA.md sez. 2.2). Il FILE e' gia' esistente (la matrice
+# che leggono audit e UI): qui si aggiunge UNA chiave, si legge e si
+# toglie. Nessun archivio nuovo.
+# ---------------------------------------------------------------------
+CHIAVE_ATTIVITA_CONDIVISA = "attivita_condivisa"
+FILE_STATO_AZIONE = "isola_azione_stato.json"
+
+
+def _percorso_stato(uploads_dir: Any) -> Optional[Path]:
+    if uploads_dir is None:
+        return None
+    try:
+        return Path(uploads_dir) / FILE_STATO_AZIONE
+    except (TypeError, ValueError):
+        return None
+
+
+def _leggi_matrice(percorso: Optional[Path]) -> Dict[str, Any]:
+    """Legge la matrice; dict vuoto se assente o corrotto."""
+    if percorso is None:
+        return {}
+    try:
+        dati = json.loads(percorso.read_text(encoding="utf-8",
+                                             errors="replace"))
+    except (OSError, ValueError, TypeError):
+        return {}
+    return dati if isinstance(dati, dict) else {}
+
+
+def _scrivi_matrice(percorso: Optional[Path], dati: Dict[str, Any]) -> bool:
+    """Scrittura atomica (temp + os.replace): nessun file troncato."""
+    if percorso is None:
+        return False
+    try:
+        percorso.parent.mkdir(parents=True, exist_ok=True)
+        tmp = percorso.with_name(percorso.name + ".tmp")
+        tmp.write_text(json.dumps(dati, ensure_ascii=False),
+                       encoding="utf-8")
+        os.replace(tmp, percorso)
+        return True
+    except OSError:
+        LOGGER.exception("Matrice azione non aggiornata: %s", percorso)
+        try:
+            tmp.unlink(missing_ok=True)  # noqa: F821 — defensivo
+        except (OSError, UnboundLocalError):
+            pass
+        return False
+
+
+def leggi_attivita_condivisa(uploads_dir: Any) -> Dict[str, Any]:
+    """Stato residuo dell'attivita' condivisa aperta, oppure {}.
+
+    Lettura sola: nessuna scrittura, nessuna interpretazione. Il campo
+    mancante o illeggibile torna {} (nessuna attivita' aperta), cosi'
+    il comportamento di H24 resta identico a prima della modifica.
+    """
+    dati = _leggi_matrice(_percorso_stato(uploads_dir))
+    residuo = dati.get(CHIAVE_ATTIVITA_CONDIVISA)
+    return dict(residuo) if isinstance(residuo, dict) else {}
+
+
+def chiudi_attivita_condivisa(uploads_dir: Any, motivo: str = "") -> bool:
+    """Toglie la chiave: e' L'UNICA via di chiusura dell'attivita'.
+
+    Non tocca gli altri campi (room, presence, ...). Ritorna True solo
+    se qualcosa e' stato effettivamente rimosso.
+    """
+    percorso = _percorso_stato(uploads_dir)
+    if percorso is None:
+        return False
+    dati = _leggi_matrice(percorso)
+    if CHIAVE_ATTIVITA_CONDIVISA not in dati:
+        return False
+    del dati[CHIAVE_ATTIVITA_CONDIVISA]
+    ok = _scrivi_matrice(percorso, dati)
+    if ok:
+        LOGGER.info("Attivita' condivisa chiusa%s",
+                    (": " + motivo[:80]) if motivo else "")
+    return ok
+
+
+def segna_passaggio_attivita(uploads_dir: Any, nuova: str) -> bool:
+    """Registra che Emi ha avviato un'ATTIVITA' DIVERSA (0.10.1).
+
+    NON chiude l'attivita' condivisa: la conserva per intero e aggiunge
+    al residuo il campo "passaggio" con l'obiettivo della nuova attivita'
+    e il momento. La chiusura resta UNA sola via: la dichiarazione
+    esplicita di Emi (isola_controllore.dichiara_conclusione).
+
+    Nessuna chiave di stato nuova, nessun file nuovo: stesso file, stessa
+    chiave, un campo in piu'. Se non c'e' nessuna attivita' aperta non fa
+    nulla (False) — non si apre un'attivita' da un passaggio.
+    """
+    percorso = _percorso_stato(uploads_dir)
+    if percorso is None:
+        return False
+    dati = _leggi_matrice(percorso)
+    residuo = dati.get(CHIAVE_ATTIVITA_CONDIVISA)
+    if not isinstance(residuo, dict) or not residuo:
+        return False
+    nuovo_residuo = dict(residuo)
+    nuovo_residuo["passaggio"] = {
+        "nuova": str(nuova or "").strip()[:160],
+        "dal": utc_now(),
+    }
+    dati[CHIAVE_ATTIVITA_CONDIVISA] = nuovo_residuo
+    ok = _scrivi_matrice(percorso, dati)
+    if ok:
+        LOGGER.info("Attivita' condivisa: segnato il passaggio a %r",
+                    str(nuova or "")[:80])
+    return ok
+
 LOGGER = logging.getLogger("isola.azioni")
 
 
-ACTION_ENGINE_VERSION = "v0.9.6"
+ACTION_ENGINE_VERSION = "v0.10.2"
 
 
 def utc_now() -> str:
@@ -129,7 +288,18 @@ def _phase_matches_goal(goal: str, request: str, phase: str,
         if isinstance(meta, dict):
             dettagli.extend(str(meta.get(k) or "") for k in ("oggetto", "luogo"))
     proposta = _phase_tokens(" ".join(dettagli))
-    return not proposta or bool(obiettivo & proposta)
+    if not proposta:
+        return True
+    if obiettivo & proposta:
+        return True
+    # 0.10.3 — TOLLERANZA MORFOLOGICA (disallineamento obiettivo/fase):
+    # _phase_tokens non fa stemming, quindi «osservazione» e «osservare»
+    # (o «immagini» e «immagine») sono token diversi e una fase che
+    # RIFORMULA il compito veniva rifiutata con goal_mismatch, azzerando
+    # l'attivita'. Confronto dei prefissi di 4 caratteri: la riformulazione
+    # passa, una fase davvero estranea no (nessun prefisso in comune).
+    return bool({t[:4] for t in obiettivo if len(t) >= 4}
+                & {t[:4] for t in proposta if len(t) >= 4})
 
 
 @dataclass
@@ -373,18 +543,78 @@ class IsolaActionEngine:
             "obstacle": obstacle,
             "completion_text": plan.get("conclusione") or None,
             "final_display": None,
+            "frase": str(plan.get("frase") or "").strip(),
+            # 0.10.0 — attivita' condivisa: copiata dal piano. L'obiettivo
+            # e' gia' in "goal" sopra. Default False: senza campo nessuna
+            # attivita' sopravvive alla fine dell'episodio.
+            "condivisa": bool(plan.get("condivisa", False)),
         }
         avvio = (f"Vado a vedere: {goal}" if autonomo
                  else f"Accolgo la richiesta di Emi: {goal}")
         return self._event(True, "EPISODE_CREATED", avvio)
 
+    def start_afk(self, goal: str, descrizione: str = "",
+                  condivisa: bool = False) -> ActionEvent:
+        """Iniziativa AFK (0.11.0): UN obiettivo, UN solo passo corrente.
+
+        SEPARATO da start_generated/start_staged, che restano i percorsi
+        delle richieste di Emi: nessuna pianificazione progressiva, nessuna
+        fase successiva, nessun richiamo ripetuto a Gemma. I controlli di
+        validazione del motore restano IDENTICI (episodio gia' attivo,
+        obiettivo obbligatorio, passo costruito con _step_from_plan).
+        """
+        if self._episode and self._episode.get("status") not in TERMINAL_STATUSES:
+            return self._event(
+                False, "EPISODE_REJECTED",
+                "Sto già facendo qualcosa: finisco prima questo.",
+                reason="active_episode",
+            )
+        obiettivo = str(goal or "").strip()
+        if not obiettivo:
+            return self._event(
+                False, "EPISODE_REJECTED",
+                "Non ho un obiettivo da conservare.", reason="empty_goal",
+            )
+        testo = str(descrizione or "").strip() or obiettivo
+        step = self._step_from_plan({
+            "testo": testo, "durata": 3, "intent": "altro",
+            "oggetto": "", "luogo": "",
+        })
+        if not step:
+            return self._event(
+                False, "EPISODE_REJECTED",
+                "Non so da dove cominciare.", reason="empty_plan",
+            )
+        self._episode = {
+            "id": uuid.uuid4().hex,
+            "type": "AFK",
+            "goal": obiettivo,
+            "requester": "isola",
+            "richiesta": "",
+            "condivisa": bool(condivisa),
+            "status": EpisodeStatus.IN_PROGRESS.value,
+            "created_at": utc_now(),
+            "plan": [step],
+            "current_index": 0,
+            "step_started": False,
+            "waiting": None,
+            "obstacle": None,
+            "completion_text": None,
+            "final_display": None,
+        }
+        return self._event(True, "EPISODE_CREATED", testo)
+
     def start_staged(self, goal: str, requester: str = "emi",
                      richiesta: str = "", partenza: str = "",
-                     posizione_emi: str = "", ritorno: str = "") -> ActionEvent:
+                     posizione_emi: str = "", ritorno: str = "",
+                     condivisa: bool = False) -> ActionEvent:
         """Crea un episodio progressivo senza pre-caricare i gesti futuri.
 
         L'obiettivo resta stabile nell'episodio. Le fasi operative vengono
         aggiunte solo dopo una nuova decisione, tramite append_phase().
+
+        condivisa (0.10.0): il piano dice che l'attivita' e' fatta con
+        Emi. Copiata sull'episodio per farle superare la fine del ciclo.
         """
         if self._episode and self._episode.get("status") not in TERMINAL_STATUSES:
             return self._event(
@@ -403,6 +633,7 @@ class IsolaActionEngine:
             "id": uuid.uuid4().hex,
             "type": "STAGED",
             "goal": obiettivo,
+            "condivisa": bool(condivisa),
             "requester": requester,
             "richiesta": str(richiesta or ""),
             "partenza": str(partenza or ""),
@@ -470,6 +701,11 @@ class IsolaActionEngine:
         goal_fase = str(
             plan.get("obiettivo_fase") or plan.get("obiettivo") or ""
         ).strip()
+        # 0.10.0 — difensivo: se una fase dichiara l'attivita' condivisa,
+        # l'episodio lo conserva anche se il chiamante non l'ha passato a
+        # start_staged. SI PUO' solo accendere, mai spegnere da qui.
+        if isinstance(plan, dict) and plan.get("condivisa"):
+            episode["condivisa"] = True
         if not plan.get("_finale") and not _phase_matches_goal(
             str(episode.get("goal") or ""),
             str(episode.get("richiesta") or ""),
@@ -606,6 +842,9 @@ class IsolaActionEngine:
                 "Non c'è un'azione da annullare.",
                 reason="nothing_active",
             )
+        # Anche un episodio interrotto conserva il residuo condiviso:
+        # la chiusura dell'attività resta una scelta esplicita di Emi.
+        self._salva_attivita_condivisa(episode)
         episode["status"] = EpisodeStatus.CANCELLED.value
         episode["waiting"] = None
         episode["step_started"] = False
@@ -814,6 +1053,9 @@ class IsolaActionEngine:
                 episode["phase_goal"] = ""
                 episode["finish_after_phase"] = False
                 if fase_finale:
+                    # 0.10.0 — anche il percorso progressivo (quello di
+                    # Emi) chiude qui: lo stato residuo va scritto PRIMA.
+                    self._salva_attivita_condivisa(episode)
                     episode["status"] = EpisodeStatus.COMPLETED.value
                     episode["waiting"] = None
                     episode["final_display"] = (
@@ -845,22 +1087,74 @@ class IsolaActionEngine:
             return begin
         return self.complete_current_step()
 
-    def run_until_blocked(self, max_steps: int = 200) -> List[ActionEvent]:
-        events: List[ActionEvent] = []
-        for _ in range(max_steps):
-            episode = self._episode
-            if not episode or episode.get("status") != EpisodeStatus.IN_PROGRESS.value:
-                break
-            event = self.advance()
-            events.append(event)
-            if not event.ok or event.status != EpisodeStatus.IN_PROGRESS.value:
-                break
-        return events
+    # PULIZIA CONTROLLATA — LOTTO 1 (16-12-2026):
+    # rimosso run_until_blocked(max_steps): nessuna chiamata diretta o
+    # indiretta nel repository (0 riferimenti in isola/, tools/, src/,
+    # archivi/; solo menzioni storiche in ANALISI e negli archivi di
+    # VERIFICA, piu' la copia scaricabile in public/files/).
+    # advance() resta INVARIATO ed e' ancora usato da tools/test_condivisa.
+
+    def _salva_attivita_condivisa(self, episode: Dict[str, Any]) -> bool:
+        """Stato residuo dell'attivita' condivisa -> isola_azione_stato.json.
+
+        Chiamato PRIMA di chiudere l'episodio (0.10.0). Regola centrale
+        di docs/VERIFICA.md sez. 2.2: la conclusione di un episodio
+        operativo NON chiude l'attivita' condivisa — qui si scrive, non
+        si toglie. La chiave la rimuove solo il Controllore.
+
+        Resta fuori se l'episodio non e' condiviso, se manca uploads_dir
+        o se la scrittura fallisce: nessun errore si propaga al motore.
+        """
+        if not isinstance(episode, dict) or not episode.get("condivisa"):
+            return False
+        percorso = _percorso_stato(self.uploads_dir)
+        if percorso is None:
+            return False
+        piano = list(episode.get("plan") or [])
+        storico = list(episode.get("completed_steps") or [])
+        try:
+            indice = max(0, min(int(episode.get("current_index") or 0),
+                                len(piano)))
+        except (TypeError, ValueError):
+            indice = 0
+        fatti = [p for p in storico if isinstance(p, dict)] + [
+            p for p in piano[:indice] if isinstance(p, dict)]
+        rimanenti = [p for p in piano[indice:] if isinstance(p, dict)]
+
+        def _testo(p: Dict[str, Any]) -> str:
+            return str(p.get("display") or "").strip()
+
+        def _intent(p: Dict[str, Any]) -> str:
+            return str((p.get("meta") or {}).get("intent") or "").strip()
+
+        # Natura dell'attivita': gli intent dei passi, in ordine, senza
+        # duplicati. Serve alla ripresa: passi con intent incompatibili
+        # con la natura non vengono ripresi (docs/VERIFICA.md sez. 2.4).
+        intenti: List[str] = []
+        for p in rimanenti + fatti:
+            voce = _intent(p)
+            if voce and voce not in intenti:
+                intenti.append(voce)
+
+        residuo = {
+            "obiettivo": str(episode.get("goal") or ""),
+            "passi_fatti": [_testo(p) for p in fatti if _testo(p)],
+            "passi_rimanenti": [_testo(p) for p in rimanenti if _testo(p)],
+            "intent": intenti,
+            "inizio": str(episode.get("created_at") or ""),
+            "ultimo": utc_now(),
+        }
+        dati = _leggi_matrice(percorso)
+        dati[CHIAVE_ATTIVITA_CONDIVISA] = residuo
+        return _scrivi_matrice(percorso, dati)
 
     def _complete_episode(self) -> ActionEvent:
         episode = self._episode
         if not episode:
             return self._event(False, "NO_EPISODE", "Nessun episodio da completare.")
+        # 0.10.0 — PRIMA di chiudere: se l'attivita' e' condivisa, il
+        # suo stato residuo resta nella matrice (non qui in RAM).
+        self._salva_attivita_condivisa(episode)
         episode["status"] = EpisodeStatus.COMPLETED.value
         episode["waiting"] = None
         episode["step_started"] = False

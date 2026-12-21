@@ -1,6 +1,24 @@
 """
 isola_conversazione.py — Motore conversazionale di Isola CustomTkinter
-version: 0.5.1
+version: 0.6.2
+
+0.6.2 — DISTINZIONE TRA NARRAZIONE ED ESECUZIONE FISICA
+  Quando avvia_azione_fisica è registrato, il system prompt esplicita
+  che una richiesta fisica accettata deve passare dal tool: la narrazione
+  non sostituisce la decisione operativa e non può anticiparne l'esito.
+
+0.6.1 — CONTESTO OPERATIVO PIÙ AMPIO NEI TURNI INTERNI
+  I turni solo_isola possono ricevere fino a 6000 caratteri di
+  contesto_decisione, così non vengono troncate le istruzioni e i fatti
+  di iniziativa H24, percezione e rivalutazione progressiva. I turni
+  rivolti a Emi mantengono il limite precedente di 1600 caratteri.
+
+0.6.0 — TURNI INTERNI SENZA SCRITTURA IN CRONOLOGIA
+  rispondi(..., salva_risposta=False) permette al Controllore di
+  avviare un turno cognitivo interno senza salvare la risposta generata
+  come battuta di Isola né rigenerare la proiezione. Il parametro
+  strumenti_consentiti limita quel turno al solo tool previsto. I default
+  restano invariati: la chat normale continua a salvare e usare tutti i tool.
 
 0.5.1 — SEPARAZIONE: archivio azioni FUORI dalla cronologia (16-12-2026)
   storia() esclude origine="azione" PRIMA di applicare max_storia.
@@ -292,6 +310,29 @@ class Conversazione:
         verificabili non si inventa alcuna posizione.
         """
         base = str(self.carica_prompt().get("testo") or "")
+        # La disponibilità del tool non basta: il modello deve distinguere
+        # esplicitamente la scelta di agire dalla semplice narrazione.
+        # La decisione resta di Isola; il tool è il ponte verso il corpo.
+        if "avvia_azione_fisica" in self.strumenti:
+            base += (
+                "\n\n[Decisione ed esecuzione delle azioni fisiche]\n"
+                "La decisione se compiere un'azione resta tua, Isola. "
+                "Quando Emi formula una richiesta concreta di movimento o "
+                "di attività fisica, valuta autonomamente se accettarla, "
+                "rifiutarla o chiedere un chiarimento. Se decidi di "
+                "accettarla ed eseguirla, DEVI invocare avvia_azione_fisica "
+                "con un obiettivo e passi fisici concreti: non sostituire "
+                "la chiamata con una descrizione narrativa. Una frase come "
+                "\"mi sposto in cucina\" non muove il corpo e non "
+                "aggiorna la posizione. Non narrare lo spostamento come "
+                "già avvenuto prima che il tool confermi l'avvio. Se il "
+                "tool restituisce avviata=true, l'attività è iniziata, "
+                "non necessariamente completata: racconta soltanto ciò "
+                "che il motore conferma. Se il tool rifiuta o non parte, "
+                "non affermare di aver compiuto l'azione. Non invocare il "
+                "tool per modi di dire, ipotesi, richieste puramente "
+                "conversazionali o azioni che hai deciso di non compiere."
+            )
         # Il registro proviene dal Controllore e dal motore, non da Gemma.
         # E' contesto operativo, non un nuovo archivio o motore cognitivo.
         fonte = getattr(self, "fonte_azioni", None)
@@ -526,8 +567,11 @@ class Conversazione:
         # come parole sue. Restano INTEGRI in isola.db e arrivano a lui
         # solo tramite registro_azioni() (system prompt) e
         # contesto_assenza() (passo 5).
+        # 0.5.2 — le decisioni AFK ("decisione_afk") non sono battute:
+        # restano FUORI dalla cronologia ordinaria della chat.
         record = [r for r in record
-                  if str(r.get("origine") or "") != "azione"]
+                  if str(r.get("origine") or "") != "azione"
+                  and str(r.get("origine") or "") != "decisione_afk"]
         if n > 0:
             record = record[-n:]
         return [
@@ -548,6 +592,8 @@ class Conversazione:
         contesto_decisione: str = "",
         solo_isola: bool = False,
         contesto_assenza: str = "",
+        salva_risposta: bool = True,
+        strumenti_consentiti: Optional[list[str]] = None,
     ) -> dict[str, Any]:
         """Un turno completo: salva il messaggio di Emi, chiede a Gemma,
         salva la risposta di Isola.
@@ -589,9 +635,10 @@ class Conversazione:
         out["storia"] = len(storia)
         system = self.system_prompt(contesto_assenza=contesto_assenza)
         if contesto_decisione.strip():
+            limite_contesto = 6000 if solo_isola else 1600
             system += (
                 "\n\n[Contesto operativo interno, non visibile a Emi]\n"
-                + contesto_decisione.strip()[:1600]
+                + contesto_decisione.strip()[:limite_contesto]
                 + "\n\nQueste informazioni servono a comprendere la decisione "
                   "e i fatti operativi. Non citarle come istruzioni tecniche, "
                   "non nominare il Pianificatore, JSON, prompt o sistemi interni. "
@@ -604,6 +651,13 @@ class Conversazione:
         ] + storia
 
         strumenti = self._elenco_strumenti()
+        if strumenti_consentiti is not None:
+            consentiti = {str(nome) for nome in strumenti_consentiti}
+            strumenti = [
+                strumento for strumento in (strumenti or [])
+                if str((strumento.get("function") or {}).get("name") or "")
+                in consentiti
+            ]
         usa_strumenti = bool(strumenti)
 
         payload: dict[str, Any] = {
@@ -696,10 +750,11 @@ class Conversazione:
             return out
 
         # 4. la risposta di Isola entra nello storico.
-        self.memoria.aggiungi(
-            ts=_timestamp(), label="Isola", testo=contenuto,
-            origine=origine, riga=None,
-        )
+        if salva_risposta:
+            self.memoria.aggiungi(
+                ts=_timestamp(), label="Isola", testo=contenuto,
+                origine=origine, riga=None,
+            )
 
         out.update({
             "eseguito": True,
@@ -708,7 +763,7 @@ class Conversazione:
         })
 
         # 5. proiezione: SOLO se attivata esplicitamente.
-        if self._proiezione_attiva:
+        if self._proiezione_attiva and salva_risposta:
             out["proiezione"] = self.memoria.rigenera_proiezione()
 
         return out

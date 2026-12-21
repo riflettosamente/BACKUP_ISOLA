@@ -371,7 +371,7 @@ ck("B7 _voce_assenza include quelli di Isola",
 print("=== invarianze ===")
 src = Path("isola_controllore.py").read_text(encoding="utf-8")
 src_v = Path("isola_conversazione.py").read_text(encoding="utf-8")
-ck("V1 versione 0.7.1", "version: 0.7.1" in src)
+ck("V1 versione 0.8.3", "version: 1.5.2" in src)
 ck("V2 motore azioni non toccato (utc_now intatto)",
    "return datetime.now(timezone.utc).isoformat()" in
    Path("isola_azioni.py").read_text(encoding="utf-8"))

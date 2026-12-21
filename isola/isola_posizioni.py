@@ -1,6 +1,6 @@
 """
 isola_posizioni.py — presenza (FASE 1) + percezioni locali (FASE 3)
-version: 0.4.1
+version: 0.5.0
 
 0.4.1 — MOTIVO ESPPLICITO PER L'ETICHETTA NON VALIDA (docs/VERIFICA.md, A1)
   Il caso "mancante" gia' nominava chi manca; il caso "non valida" usava
@@ -15,9 +15,9 @@ Il SISTEMA puo' conoscere entrambe; qui esce solo cio' che serve.
 PRINCIPI
   1. NON inventa mai una posizione mancante: file assente, frase
      assente o etichetta vuota -> posizione IGNOTA.
-  2. Per le POSIZIONI nessuno stato proprio, nessuna scrittura: si
-     legge e basta. Gli EVENTI ambientali (FASE 3b) sono una coda di
-     sola aggiunta IN MEMORIA: nessun file, nessun archivio.
+  2. Le posizioni si leggono dal file; gli eventi ambientali sono
+     in memoria e conservano un solo movimento reale ancora attuale.
+     Uno stimolo consumato o superato non viene riproposto.
   3. Tre condizioni esplicite:
         consentita          stessa stanza -> si puo' parlare
         stanze_diverse      stanze diverse -> comunicazione bloccata
@@ -44,11 +44,13 @@ NON MODIFICA: motore cognitivo, pianificatore, motore azioni, archivi.
 from __future__ import annotations
 
 import re
+import threading
+from uuid import uuid4
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-VERSION = "0.2.0"   # riallineato all'intestazione (version: 0.2.0)
+VERSION = "0.5.0"
 
 FILE_STATO = "isola_stato_corporeo.txt"
 
@@ -192,64 +194,85 @@ def avviso_blocco(p: Optional[Presenza]) -> str:
 
 # ---------------------------------------------------------------------
 # EVENTI AMBIENTALI REALI (FASE 3 - secondo comportamento)
-# Registro SOLO cio' che la UI ha effettivamente registrato: un click su
-# una stanza gia' occupata non produce evento, e nessun movimento viene
-# simulato. Qui dentro c'e' solo la PROVENIENZA e il MOMENTO: mai
-# l'identita' di Emi, mai una posizione consegnata a Gemma.
+# Registro SOLO il cambio stanza che la UI ha effettivamente scritto.
+# Conserviamo provenienza e arrivo, ma il suono viene localizzato nella
+# stanza di arrivo. Nessuna identità o posizione di Emi viene consegnata a Gemma.
 # ---------------------------------------------------------------------
-_EVENTI: list = []          # coda di sola aggiunta, ultimi 50
+_EVENTI: list = []          # un solo movimento reale ancora percepibile
+_EVENTI_LOCK = threading.Lock()
 
 
 def registra_spostamento_emi(provenienza, arrivo) -> None:
-    """Registra un movimento REALE di Emi, avvenuto davvero in UI."""
+    """Registra un cambio stanza reale di Emi, una sola volta.
+
+    Il movimento più recente sostituisce gli stimoli precedenti: un
+    evento vecchio non deve poter richiamare Isola nella stanza lasciata.
+    """
     from datetime import datetime
 
-    if not arrivo:
-        return                              # nessun arrivo: niente evento
-    _EVENTI.append({
-        "stanza": (provenienza or "").strip() or None,
-        "arrivo": arrivo,
-        "momento": datetime.now().isoformat(timespec="seconds"),
-    })
-    del _EVENTI[:-50]
+    origine = str(provenienza or "").strip()
+    destinazione = str(arrivo or "").strip()
+    if not origine or not destinazione or origine.casefold() == destinazione.casefold():
+        return
+    evento = {
+        "id": uuid4().hex,
+        "stanza": destinazione,
+        "provenienza": origine,
+        "arrivo": destinazione,
+        "momento": datetime.now().isoformat(timespec="microseconds"),
+    }
+    with _EVENTI_LOCK:
+        _EVENTI[:] = [evento]
 
 
 def eventi_ambientali() -> list:
-    """Copia della coda (gli ultimi movimenti registrati)."""
-    return list(_EVENTI)
+    """Copia degli stimoli di movimento ancora non consumati."""
+    with _EVENTI_LOCK:
+        return [dict(e) for e in _EVENTI]
 
 
 def ultimo_evento_ambientale():
-    """L'ultimo movimento registrato, o None. Uso interno al sistema."""
-    return dict(_EVENTI[-1]) if _EVENTI else None
+    """Ultimo movimento reale ancora percepibile, oppure None."""
+    with _EVENTI_LOCK:
+        return dict(_EVENTI[-1]) if _EVENTI else None
+
+
+def consuma_evento_ambientale(evento) -> bool:
+    """Consuma lo stimolo esatto, senza cancellare un movimento più nuovo."""
+    if not isinstance(evento, dict) or not evento.get("id"):
+        return False
+    identita = str(evento.get("id"))
+    with _EVENTI_LOCK:
+        for i, corrente in enumerate(_EVENTI):
+            if str(corrente.get("id")) == identita:
+                del _EVENTI[i]
+                return True
+    return False
 
 
 def percezione_sonora(uploads_dir, evento=None) -> str:
-    """Stimolo uditivo: rumori provenienti da una stanza.
+    """Stimolo uditivo derivato da un movimento reale e ancora attuale.
 
-    Non contiene MAI l'identita' di Emi ne' una posizione consegnata a
-    Gemma: solo un suono e la stanza da cui arriva. L'origine viene
-    dall'evento REALE registrato dalla UI (provenienza del movimento);
-    se non c'e' evento, si cade sulla posizione gia' nota al sistema.
-    Stessa stanza o posizione ignota -> stringa vuota: nessun rumore
-    inventato, nessuna esplorazione.
+    Il rumore viene localizzato nella stanza di arrivo dei passi. Se Emi
+    si è già spostata altrove, oppure Isola è nella stessa stanza, lo
+    stimolo è scaduto e non può generare un movimento di ritorno.
     """
     p = leggi_presenza(uploads_dir)
     if p.stato != DIVERSE:
         return ""
     if evento is None:
         evento = ultimo_evento_ambientale()
-    origine = ""
-    if isinstance(evento, dict):
-        origine = str(evento.get("stanza") or "").strip()
-    if not origine:
-        origine = p.emi or ""
-    if not origine:
+    if not isinstance(evento, dict):
+        return ""
+    origine = str(evento.get("arrivo") or evento.get("stanza") or "").strip()
+    arrivo = str(evento.get("arrivo") or "").strip()
+    if not origine or not arrivo:
+        return ""
+    if not p.emi or p.emi.casefold() != arrivo.casefold():
         return ""
     return (
-        f"Percezione uditiva: un rumore proviene da {origine} — passi, "
-        "un fruscio di stoffa, uno scricchiolio. Da qui non vedi nulla: "
-        "senti soltanto."
+        f"Percezione uditiva: un rumore di passi proviene da {origine}. "
+        "Da qui non vedi nulla: senti soltanto."
     )
 
 

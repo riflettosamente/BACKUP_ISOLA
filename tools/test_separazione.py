@@ -154,9 +154,9 @@ src_m = Path("isola_memoria.py").read_text(encoding="utf-8")
 src_ctrl = Path("isola_controllore.py").read_text(encoding="utf-8")
 src_eng = Path("isola_cognitive_engine.py").read_text(encoding="utf-8")
 src_shell = Path("isola_customtkinter.pyw").read_text(encoding="utf-8")
-ck("8 versioni 0.5.1 / 0.2.3 / 0.7.2 / 1.3.3",
-   "version: 0.5.1" in src_c and "version: 0.2.4" in src_m
-   and "version: 0.7.2" in src_eng and "version: 1.3.4" in src_shell)
+ck("8 versioni 0.5.1 / 0.2.4 / 0.7.2 / 1.4.0",
+   "version: 0.5.2" in src_c and "version: 0.2.5" in src_m
+   and "version: 0.7.2" in src_eng and "version: 1.5.1" in src_shell)
 ck("8 filtro presente in storia() e nella proiezione, NON in messaggi()",
    'if str(r.get("origine") or "") != "azione"' in src_c
    and 'if str(r.get("origine") or "") != "azione"' in src_m

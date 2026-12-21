@@ -1,6 +1,6 @@
 """
 isola_memoria.py — Memoria persistente di Isola CustomTkinter
-version: 0.2.4
+version: 0.2.5
 
 0.2.4 — RICERCA PER ARGOMENTO (H24 recupero ricordi)
   messaggi() accetta anche q: filtro di lettura "instr(lower(testo),
@@ -592,8 +592,11 @@ class Memoria:
         # Il filtro agisce SOLO su questo file DERIVATO: SQLite viene
         # letto per intero (totale_sqlite invariato) e non viene toccato,
         # migrato ne' cancellato.
+        # 0.2.5 — la decisione AFK non entra nella proiezione: non e'
+        # una battuta (stesso filtro di storia()).
         cronologia = [r for r in archivio
-                      if str(r.get("origine") or "") != "azione"]
+                      if str(r.get("origine") or "") != "azione"
+                      and str(r.get("origine") or "") != "decisione_afk"]
 
         # TETTO applicato SOLO qui, alla proiezione. Prendiamo la CODA
         # (le piu' recenti), non la testa: la memoria temporanea deve
@@ -764,13 +767,11 @@ class Memoria:
             out.append(voce)
         return out
 
-    def verifica_webui_db_non_toccato(self) -> dict[str, Any]:
-        """Dichiara l'esclusione di webui.db senza aprirlo."""
-        return {
-            "database": DATABASE_OWUI_VIETATO,
-            "aperto": False,
-            "nota": "mai aperto da questo modulo (per costruzione)",
-        }
+    # PULIZIA CODICE — LOTTO 5 (16-12-2026):
+    # rimosso verifica_webui_db_non_toccato(): 0 chiamate nel repository e
+    # restituiva solo un dizionario statico. La PROTEZIONE REALE di
+    # webui.db non toccata: resta in isola_webui.py (mode=ro + PRAGMA
+    # query_only = ON) e la costante DATABASE_OWUI_VIETATO resta qui.
 
     # ---------------- diagnostica di stato ----------------
     def rapporto(self) -> dict[str, Any]:

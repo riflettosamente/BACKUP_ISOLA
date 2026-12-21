@@ -519,12 +519,12 @@ ck("RACE a 61 s liberato: nessun blocco permanente", t._sospeso is False)
 
 # ==================== INVARIANZE ====================
 print("=== invarianze ===")
-ck("versioni 0.11.4 / 0.7.1 / 1.3.3 / 0.2.3 / 0.5.1",
-   "Versione 0.11.4-ripresa" in Path("isola_pianificatore.py").read_text(encoding="utf-8")
-   and "version: 0.7.1" in src
-   and "version: 1.3.4" in src_c
-   and "version: 0.2.4" in Path("isola_memoria.py").read_text(encoding="utf-8")
-   and "version: 0.5.1" in Path("isola_conversazione.py").read_text(encoding="utf-8")
+ck("versioni 0.13.0 / 0.9.0 / 1.5.0 / 0.2.5 / 0.5.2",
+   "Versione 0.13.1" in Path("isola_pianificatore.py").read_text(encoding="utf-8")
+   and "version: 1.5.2" in src
+   and "version: 1.5.1" in src_c
+   and "version: 0.2.5" in Path("isola_memoria.py").read_text(encoding="utf-8")
+   and "version: 0.5.2" in Path("isola_conversazione.py").read_text(encoding="utf-8")
    and "version: 0.7.2" in Path("isola_cognitive_engine.py").read_text(encoding="utf-8"))
 ck("abbandona senza verifica, riprendi con verifica",
    src.count("self._libera_sospensione(verifica_messaggio=True)") == 2

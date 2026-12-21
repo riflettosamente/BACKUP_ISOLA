@@ -1,6 +1,22 @@
 """
 isola_llm.py — Gestore unico delle richieste a LM Studio (Gemma4-12B)
-version: 0.1.2
+version: 0.1.3
+
+0.1.3 — DIAGNOSTICA TEMPORANEA (docs/VERIFICA.md, 19-12-2026)
+  Aggiunta SOLO osservazione della risposta grezza in _post_json():
+  una riga JSONL (ts, finish_reason, chiavi di choices[0] e di message,
+  content/reasoning_content/tool_calls troncati, tool_calls in
+  choices[0] e alla radice, usage, contatori della richiesta) scritta
+  dopo `dati = response.json()` e prima di ogni parsing.
+  Attiva SOLO con ISOLA_RAW_LLM=1 (spenta di default). File separato
+  in <uploads>/diagnostica/isola_llm_raw.jsonl, cappello a 400 righe /
+  2 MB, rotazione a 2 archivi, campi testuali troncati a 2000 car:
+  nessuna conversazione completa su disco. Nessuna lettura del file,
+  nessun cambi di payload, parser, prompt, strumenti o priorita': il
+  comportamento del worker resta identico, a flag spento anche del
+  tutto. Gli errori di scrittura sono assorbiti. Rimozione: cancellare
+  il blocco "DIAGNOSTICA TEMPORANEA" e la chiamata in _post_json().
+  Nessun intervento sullo streaming (non serve al percorso dei tool).
 
 UN solo worker: ogni richiesta a LM Studio passa da qui e viene
 eseguita in sequenza. La concorrenza e' impossibile per costruzione
@@ -37,8 +53,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import queue
 import threading
+from datetime import datetime
+from pathlib import Path
 from typing import Any, Callable, Optional
 
 import requests
@@ -63,6 +82,166 @@ _ETICHETTE = {
 # Tipo di richiesta: solo "chat" genera testo.
 _TIPO_CHAT = "chat"
 _TIPO_MODELS = "models"
+
+# =====================================================================
+# DIAGNOSTICA TEMPORANEA (docs/VERIFICA.md, 19-12-2026)
+# Scopo: catturare la risposta GREZZA di LM Studio prima del parsing, per
+# distinguere le tre cause di "risposta vuota" (modello muto / tool_calls
+# fuori dalla posizione letta / testo solo in reasoning_content).
+#
+#  - accesa SOLO da variabile d'ambiente ISOLA_RAW_LLM=1: spenta di
+#    default, nessuna riga viene scritta e nessun percorso cambia;
+#  - file SEPARATO (isola_llm_raw.jsonl) in una cartella "diagnostica",
+#    mai negli archivi .jsonl del motore;
+#  - NON scrive conversazioni: solo contatori, chiavi e campi troncati;
+#  - cappello di dimensione + rotazione a _RAW_ARCHIVI copie;
+#  - completamente INERTE: non tocca `dati`, ne' il payload, ne' il
+#    parser, ne' i prompt, ne' gli strumenti; non viene mai riletta;
+#  - qualunque errore e' assorbito: una giornata non puo' fermare un turno.
+# Per rimuoverla: cancellare questo blocco e la chiamata in _post_json().
+# =====================================================================
+_ENV_RAW = "ISOLA_RAW_LLM"
+_ENV_RAW_PERCORSO = "ISOLA_RAW_LLM_PATH"
+_RAW_NOME = "isola_llm_raw.jsonl"
+_RAW_CARATTERI = 2000            # ogni campo testuale memorizzato
+_RAW_BYTE = 2_000_000            # dimensione massima del file attivo
+_RAW_RIGHE = 400                 # righe prima della rotazione
+_RAW_ARCHIVI = 2                 # copie archiviate: .1 e .2
+_raw_lock = threading.Lock()
+_raw_righe = 0
+
+
+def _raw_attiva() -> bool:
+    """True solo con ISOLA_RAW_LLM=1 (o true/on/si)."""
+    return os.environ.get(_ENV_RAW, "").strip().lower() in (
+        "1", "true", "on", "si", "sì")
+
+
+def _raw_taglio(valore: Any) -> Any:
+    """Copia troncata: mai una conversazione intera su disco."""
+    if valore is None or isinstance(valore, (int, float, bool)):
+        return valore
+    if not isinstance(valore, str):
+        try:
+            valore = json.dumps(valore, ensure_ascii=False, default=str)
+        except Exception:  # noqa: BLE001
+            valore = repr(valore)
+    if len(valore) <= _RAW_CARATTERI:
+        return valore
+    return (valore[:_RAW_CARATTERI]
+            + f"…[{len(valore) - _RAW_CARATTERI} car omessi]")
+
+
+def _raw_struttura(valore: Any) -> Any:
+    """Mantiene la struttura (tool_calls, usage) se entra nel cappello."""
+    if valore is None:
+        return None
+    try:
+        serializzato = json.dumps(valore, ensure_ascii=False, default=str)
+    except Exception:  # noqa: BLE001
+        return _raw_taglio(repr(valore))
+    if len(serializzato) <= _RAW_CARATTERI:
+        return valore
+    return _raw_taglio(serializzato)
+
+
+def _raw_percorso() -> Path:
+    """Diagnostica accanto alle uploads del progetto, se noto."""
+    esplicito = os.environ.get(_ENV_RAW_PERCORSO, "").strip()
+    if esplicito:
+        return Path(esplicito)
+    try:
+        # import pigro: attivo solo con la diagnostica accesa, nessuna
+        # dipendenza nuova nel percorso normale del worker.
+        from isola_memoria import DEFAULT_UPLOADS
+        return Path(DEFAULT_UPLOADS) / "diagnostica" / _RAW_NOME
+    except Exception:  # noqa: BLE001 — fallback: accanto a questo modulo
+        return Path(__file__).resolve().parent / "diagnostica" / _RAW_NOME
+
+
+def _raw_ruota(percorso: Path) -> None:
+    for i in range(_RAW_ARCHIVI, 1, -1):
+        precedente = percorso.with_name(f"{percorso.name}.{i - 1}")
+        if precedente.exists():
+            os.replace(precedente, percorso.with_name(f"{percorso.name}.{i}"))
+    if percorso.exists():
+        os.replace(percorso, percorso.with_name(f"{percorso.name}.1"))
+
+
+def _raw_registra(dati: Any, req: "Richiesta",
+                  stato_http: Any = None) -> None:
+    """Una riga JSONL con la risposta grezza, prima di ogni parsing.
+
+    Mai sollevare: il chiamante e' gia' protetto, ma la funzione si
+    protegge da sola per non dipendere dall'ordine dei call site.
+    """
+    global _raw_righe
+    if not _raw_attiva():
+        return
+    try:
+        radice = dati if isinstance(dati, dict) else {}
+        scelte = radice.get("choices")
+        scelte = scelte if isinstance(scelte, list) else []
+        scelta = scelte[0] if scelte and isinstance(scelte[0], dict) else {}
+        messaggio = scelta.get("message")
+        messaggio = messaggio if isinstance(messaggio, dict) else {}
+        delta = scelta.get("delta")
+        delta = delta if isinstance(delta, dict) else {}
+        sorgente = messaggio or delta
+        payload = getattr(req, "payload", None)
+        payload = payload if isinstance(payload, dict) else {}
+        strumenti = payload.get("tools")
+        strumenti = strumenti if isinstance(strumenti, list) else []
+        messaggi = payload.get("messages")
+        messaggi = messaggi if isinstance(messaggi, list) else []
+        # NON vengono mai registrati: messages, prompt, chiavi API, corpo
+        # completo della richiesta. Solo contatori e nomi degli strumenti.
+        riga = {
+            "ts": datetime.now().isoformat(timespec="milliseconds"),
+            "thread": threading.current_thread().name,
+            "priorita": getattr(req, "priorita", None),
+            "stato_http": stato_http,
+            "model_richiesto": payload.get("model"),
+            "chiavi_risposta": sorted(radice)[:40],
+            "n_choices": len(scelte),
+            "finish_reason": scelta.get("finish_reason"),
+            "chiavi_choice": sorted(scelta)[:40],
+            "chiavi_message": sorted(sorgente)[:40],
+            "message_presente": bool(messaggio),
+            "delta_presente": bool(delta),
+            "content": _raw_taglio(sorgente.get("content")),
+            "reasoning_content": _raw_taglio(sorgente.get("reasoning_content")),
+            "tool_calls_message": _raw_struttura(sorgente.get("tool_calls")),
+            # posizione che il parser NON legge: se qui c'e' qualcosa e in
+            # message no, la chiamata arriva ma viene perduta.
+            "tool_calls_choice": _raw_struttura(scelta.get("tool_calls")),
+            "tool_calls_radice": _raw_struttura(radice.get("tool_calls")),
+            "ruolo": sorgente.get("role"),
+            "usage": radice.get("usage"),
+            "error": _raw_taglio(radice.get("error")),
+            "stream_richiesto": payload.get("stream"),
+            "n_messages": len(messaggi),
+            "n_tools": len(strumenti),
+            "tools": [str(((t or {}).get("function") or {}).get("name") or "")
+                      for t in strumenti][:40],
+        }
+        percorso = _raw_percorso()
+        with _raw_lock:
+            percorso.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                troppo_grande = (percorso.exists()
+                                 and percorso.stat().st_size > _RAW_BYTE)
+            except OSError:
+                troppo_grande = False
+            if _raw_righe >= _RAW_RIGHE or troppo_grande:
+                _raw_ruota(percorso)
+                _raw_righe = 0
+            with open(percorso, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(riga, ensure_ascii=False,
+                                        default=str) + "\n")
+            _raw_righe += 1
+    except Exception:  # noqa: BLE001 — la diagnosi non ferma mai un turno
+        LOGGER.debug("diagnostica raw non registrata", exc_info=True)
 
 
 def fix_mojibake(testo: str) -> str:
@@ -377,6 +556,13 @@ class IsolaLLM:
         ) as response:
             response.raise_for_status()
             dati = response.json()
+            # DIAGNOSTICA TEMPORANEA (ISOLA_RAW_LLM=1): la risposta grezza,
+            # prima di qualsiasi elaborazione. Spenta non fa nulla; se
+            # fallisce, il turno continua comunque invariato.
+            try:
+                _raw_registra(dati, req, getattr(response, "status_code", None))
+            except Exception:  # noqa: BLE001 — la diagnosi non tocca il turno
+                LOGGER.debug("diagnostica raw ignorata", exc_info=True)
 
         scelta = (dati.get("choices") or [{}])[0]
         messaggio = scelta.get("message") or {}

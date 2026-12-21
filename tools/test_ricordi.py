@@ -246,7 +246,7 @@ ck("7d Pensieri, H24, Pianificatore, Azioni intatti",
                                   "def _salva_resoconto")))
 ck("7e resoconti delle azioni mai cancellati",
    'label="Isola", testo=testo, origine="azione"' in src_ctl)
-ck("7f versioni memoria/webui", "version: 0.2.4" in src_mem and "version: 0.1.1" in src_web)
+ck("7f versioni memoria/webui", "version: 0.2.5" in src_mem and "version: 0.1.1" in src_web)
 import subprocess
 r = subprocess.run([sys.executable, "-m", "py_compile"]
                    + sorted(x for x in os.listdir(".") if x.endswith((".py", ".pyw"))),

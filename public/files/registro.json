@@ -1,6 +1,6 @@
 {
-  "aggiornato": "2026-12-15T22:19:43",
-  "totale": 28,
+  "aggiornato": "2026-12-19T00:11:42",
+  "totale": 33,
   "aggiornamenti": 0,
   "file": [
     {
@@ -9,7 +9,7 @@
       "byte": 8046,
       "righe": 65,
       "sha": "26a1cb36527f0a9e4593c3faedc33a28d73603585e6dcead3d2cbdd741aa756b",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": false
@@ -20,7 +20,7 @@
       "byte": 3594,
       "righe": 22,
       "sha": "c879c1b4e60993a5f4ca844832d0a65c9b3af6a83eeb5b39a7a62faf7e9a3ed3",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": false
@@ -31,7 +31,7 @@
       "byte": 4594,
       "righe": 25,
       "sha": "19eb26461fd0aa5f7ee0ba161528fb37b7ecf1cc2fa1d1d50340c0cc42fb630d",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": false
@@ -42,7 +42,7 @@
       "byte": 2502,
       "righe": 28,
       "sha": "d00b299822aaa67670568b24b1f4d4bd194db887f2108df1c0b4ebe06e3e451a",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": false
@@ -53,7 +53,7 @@
       "byte": 2292,
       "righe": 17,
       "sha": "68a3693c5abe914b7a3ad7b527e00bd1627da8131f4fb4afab138d2f18e67ff4",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": true
@@ -64,7 +64,7 @@
       "byte": 24149,
       "righe": 417,
       "sha": "cb1a3f94b586d992d55c0618e770ffa2ed2cda671ac2c06726e100f8400d6376",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": true
@@ -75,7 +75,7 @@
       "byte": 293382,
       "righe": 6316,
       "sha": "d22e47809dd384b370d291ba57a5a3dfb5929680c8a6f742c9e15834676fe0e7",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/plain",
       "cambiato": true
@@ -86,7 +86,7 @@
       "byte": 11769,
       "righe": 324,
       "sha": "8eeb2241b0b3138cab8ec41d69bcbe48f4352e590027e2bd23a4b2fa81f78904",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": false
@@ -97,7 +97,7 @@
       "byte": 12006,
       "righe": 335,
       "sha": "3e922d6846da8f60b65aeb302ebd659027e21210ebb189eea498682c35687944",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -108,7 +108,7 @@
       "byte": 35947,
       "righe": 847,
       "sha": "b5870ccbaeca01071cbca45fc1127bf3472e467365e50f382d4680542f08aabc",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -119,7 +119,7 @@
       "byte": 19496,
       "righe": 493,
       "sha": "200fa754872c092f56380424b20b3b599a38405ce08ce4dc0da27081371c8775",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -130,7 +130,7 @@
       "byte": 85806,
       "righe": 2180,
       "sha": "c89c1d2c87768a2e521fd00fee5a8499d693c5fe2e181665384496da31c85a2e",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -141,7 +141,7 @@
       "byte": 21934,
       "righe": 500,
       "sha": "a72a1af717e65d67532522dc09b7a0b716a19b3d656a5e123aa61e5fbe919615",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -152,7 +152,7 @@
       "byte": 68416,
       "righe": 1498,
       "sha": "68e9c59d0307ffe3907ca34f3940a9421c500544cc2c5e178637d1f46de933bb",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -163,7 +163,7 @@
       "byte": 29876,
       "righe": 749,
       "sha": "f0f6ec1697da68d017a4a287f690af35f95b8a0769248ccc4ba52ecb7de3a79a",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -174,7 +174,7 @@
       "byte": 66312,
       "righe": 1517,
       "sha": "3daf1b8d27750f077307f6927e1ce5f08daf3780e1fec8935a38e6083491984f",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -185,7 +185,7 @@
       "byte": 8458,
       "righe": 243,
       "sha": "aec8e7827533536b0f6061f5b1c9540a8567a64c46eb8042acc9077377107ea8",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -196,7 +196,7 @@
       "byte": 94300,
       "righe": 2223,
       "sha": "06d3615865e1b8e2ebb645ba078a53a13cb35a28b6c150a53770fa21e438f0ab",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -207,7 +207,7 @@
       "byte": 18146,
       "righe": 498,
       "sha": "47f3360977b3d25a9a078d2c561cc99f9c3641a9df790dec78a22ffab15ab63c",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": false
@@ -218,7 +218,18 @@
       "byte": 29298,
       "righe": 771,
       "sha": "e1df2f6e775bef901a286e3ada2c2f58a7eab2bcc2a064eb6f0db6188d31429d",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
+      "tipo": "originale",
+      "mime": "text/x-python",
+      "cambiato": true
+    },
+    {
+      "nome": "isola_owui_function.py",
+      "versione": "0.9.5",
+      "byte": 39950,
+      "righe": 878,
+      "sha": "d6aab2520b8d446b2a676533291cf44c360608ce092d4c3601eaf687202225c0",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -229,7 +240,7 @@
       "byte": 203672,
       "righe": 4958,
       "sha": "e4bf646aa17540d84e53d078ebdb981c9a7bc4cc3c36e0810a8f516e1036e964",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": false
@@ -240,7 +251,7 @@
       "byte": 37281,
       "righe": 725,
       "sha": "bbe72b03eb47ec0be245fd519b740f414416d8ac8ef3d84db10923e4229b5bb5",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -251,7 +262,7 @@
       "byte": 9263,
       "righe": 250,
       "sha": "e37274440fa242c230e8f6b4e99cfa1a3f84a2d731d97f1aa040c099b3e41a6e",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -262,7 +273,7 @@
       "byte": 32157,
       "righe": 749,
       "sha": "3b5bda44ebdb3394e0cec4f5aad00e3ef0ee257b780e55ac7819fbb60170f851",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -273,7 +284,7 @@
       "byte": 8777,
       "righe": 217,
       "sha": "f817161abf3279655e7f2291b2cf5e0ef61c8dd82d9cc476150fa44473b8a919",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -284,7 +295,7 @@
       "byte": 52294,
       "righe": 1333,
       "sha": "e3b0cccf8a15a2e3f2e1970e34cf0831360f02e8c0c7c2c46c395fd9ce188af1",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -295,7 +306,7 @@
       "byte": 107943,
       "righe": 2357,
       "sha": "529ef35a293af4a59a615485247beeed9f78839c81b5f2492adc53d570d5b7c0",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true
@@ -306,7 +317,51 @@
       "byte": 6717,
       "righe": 198,
       "sha": "86ab916e6d3b9b484289ab601eb27219efff1ab467f7170f5e045b323b568bb0",
-      "data": "15-12-2026",
+      "data": "19-12-2026",
+      "tipo": "originale",
+      "mime": "text/x-python",
+      "cambiato": true
+    },
+    {
+      "nome": "owui_filter_systemprompt_txt.py",
+      "versione": "0.5.0",
+      "byte": 5846,
+      "righe": 147,
+      "sha": "1342e972d32622a4643d3f2fcfaf8abf1582bf03b3fb76d5ad17062e9b9e89a8",
+      "data": "19-12-2026",
+      "tipo": "originale",
+      "mime": "text/x-python",
+      "cambiato": true
+    },
+    {
+      "nome": "owui_tool_memoria_cognitiva.py",
+      "versione": "3.2.0",
+      "byte": 27733,
+      "righe": 660,
+      "sha": "f90e75f2e983dfec49d20cb9d11af9dbf21e75d3343f5ee381a5f2a8046e1c0d",
+      "data": "19-12-2026",
+      "tipo": "originale",
+      "mime": "text/x-python",
+      "cambiato": true
+    },
+    {
+      "nome": "owui_tool_memoria_visiva.py",
+      "versione": "1.2.0",
+      "byte": 8504,
+      "righe": 210,
+      "sha": "374240c27c2e2e8cc49d25d5fa56a25c65a7a999a61c4ab10360830abe72e653",
+      "data": "19-12-2026",
+      "tipo": "originale",
+      "mime": "text/x-python",
+      "cambiato": true
+    },
+    {
+      "nome": "owui_tool_visione_web.py",
+      "versione": "2.10.0",
+      "byte": 52031,
+      "righe": 1325,
+      "sha": "6b1c1c6b16f888933238f818612f5510ac397ffa2314c48a4ef7c043c4e8f322",
+      "data": "19-12-2026",
       "tipo": "originale",
       "mime": "text/x-python",
       "cambiato": true

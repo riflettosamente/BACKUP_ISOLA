@@ -1,6 +1,10 @@
 """
 isola_strumento_visione_web.py — visione e web di ISOLA
-version: 0.1.0
+version: 0.2.0
+
+0.2.0 — SUPPORTO JFIF IN MEMORYVISION
+  Il loader locale riconosce .jfif come JPEG, con MIME image/jpeg;
+  list_memory_images() include la stessa estensione.
 
 FASE 4-C: migrato da owui_tool_visione_web.py (v2.10.0).
 Funzioni e schemi INVARIATI (7 strumenti). Nessuna dipendenza OWUI:
@@ -274,6 +278,7 @@ class Tools:
         allowed_ext = {
             ".jpg": "jpeg",
             ".jpeg": "jpeg",
+            ".jfif": "jpeg",
             ".png": "png",
             ".webp": "webp",
         }
@@ -323,7 +328,7 @@ class Tools:
         if not base_dir.exists() or not base_dir.is_dir():
             return "La cartella memoryvision non esiste o non è accessibile."
 
-        allowed_ext = {".jpg", ".jpeg", ".png", ".webp"}
+        allowed_ext = {".jpg", ".jpeg", ".jfif", ".png", ".webp"}
         images = sorted(
             f.name
             for f in base_dir.iterdir()
