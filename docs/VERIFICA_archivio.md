@@ -8458,3 +8458,2358 @@ Pensieri · H24 · Pianificatore · Azioni · resoconti · `isola_webui.apri()` 
 | `tools/test_ricordi.py` | **nuovo** |
 
 **Perimetro rispettato:** nessun altro file, nessun'altra funzione, nessun refactoring.
+# ATTIVITA' CONDIVISA — ANALISI E PROPOSTA (16-12-2026, docs/VERIFICA.md precedente)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima
+> dell'implementazione: sola analisi, nessun file modificato, in attesa
+> del via. L'implementazione e' in `docs/VERIFICA.md` (versione corrente).
+
+# ATTIVITA' CONDIVISA — IMPLEMENTAZIONE (prima versione, 16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima del chiarimento
+> sul ciclo di vita: in questa versione una NUOVA AZIONE di Emi chiudeva
+> l'attività condivisa (regola poi revocata — vedi `docs/VERIFICA.md` corrente,
+> sez. 2.4 e 5). Il testo è invariato.
+
+# ATTIVITA' CONDIVISA — CONTINUITA' E CHIUSURA: correzione mirata (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della correzione
+> su riconoscimento della prosecuzione e sicurezza della conclusione. Il testo
+> è invariato; la versione corrente è in `docs/VERIFICA.md`.
+
+# ATTIVITA' CONDIVISA — FALSI POSITIVI DELLA CONCLUSIONE (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della correzione dei
+> falsi positivi di `dichiara_conclusione()` («ci siamo capiti» e compagni).
+> Testo invariato; la versione corrente è in `docs/VERIFICA.md`.
+
+# MEMORYVISION FASE 1 — documento precedente (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della Fase 1
+> della memoria visiva (osservazione/impressione separate). Testo invariato;
+> la versione corrente è in `docs/VERIFICA.md`.
+
+# MEMORYVISION FASE 1 — report iniziale (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della correzione
+> finale di Fase 1: contiene l'affermazione ERRATA sul parametro `cancel_check`
+> di `interprete()`, corretta nella versione corrente. Testo invariato.
+
+# MEMORYVISION FASE 1 — correzione e verifica finale (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della diagnosi del
+> risultato reale (prova pratica con formato DESCRIZIONE). Testo invariato.
+
+# MEMORYVISION — diagnosi del risultato reale (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della correzione dei
+> tre problemi emersi nei test reali (schema `save_visual_note`,
+> `goal_mismatch`, doppia risposta in chat). Testo invariato.
+
+# TRE PROBLEMI DEI TEST REALI — report precedente (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della
+> riorGANIZZAZIONE dell'autonomia AFK. Testo invariato.
+
+# FASE AFK 1.5.0 — report precedente (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima delle due correzioni
+> mirate (stato di avvio coerente col motore, `sanitize_afk` rigorosa).
+> Testo invariato.
+
+# FASE AFK 1.5.0 — due correzioni mirate (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'inventario
+> dei comandi e delle funzioni legacy. Testo invariato.
+
+# INVENTARIO COMANDI E FUNZIONI LEGACY — Fase 1 (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della pulizia
+> controllata Lotto 1 (rimozione di `run_until_blocked`). Testo invariato.
+
+# PULIZIA CONTROLLATA — LOTTO 1 (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'analisi dei
+> moduli OWUI legacy (Lotto 2). Nessuna cancellazione in quel lotto se non la
+> rimozione di `run_until_blocked()`. Testo invariato.
+
+# PULIZIA CONTROLLATA — LOTTO 2: analisi moduli OWUI (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della rimozione
+> dei tre moduli OWUI legacy (Lotto 3). Nessuna cancellazione in quel lotto.
+> Testo invariato.
+
+# PULIZIA CONTROLLATA — LOTTO 3: moduli OWUI (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della rimozione della
+> vecchia finestra Qt (Lotto 4). Testo invariato.
+
+# PULIZIA CONTROLLATA — LOTTO 4: vecchia finestra Qt (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della pulizia del
+> Lotto 5 (rimozione di `Memoria.verifica_webui_db_non_toccato()`). Testo invariato.
+
+# PULIZIA CODICE PYTHON — LOTTO 5 (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima del Lotto 7
+> (rimozione di `Cognizione.motivo_blocco()`). Testo invariato.
+
+# PULIZIA CODICE PYTHON — LOTTO 7 (16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'intervento
+> sulla visualizzazione delle risposte nella chat Qt (0.9.1). Testo invariato.
+
+# CHAT QT — NESSUNA SEPARAZIONE ARTIFICIALE (0.9.1, 16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dei due interventi
+> su TAB AZIONE («PASSAGGI REGISTRATI») e saluto di ricongiungimento (0.9.2).
+> Testo invariato.
+
+# TAB AZIONE + SALUTO DI RICONGIUNGIMENTO (0.9.2, 16-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della revisione
+> architetturale del TAB Azioni (decisione singola). Testo invariato.
+
+
+---
+
+# IMPORTAZIONE DA github.com/riflettosamente/isola (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'importazione
+> dei file dal repository `isola` (commit `248b2d3`). Sostituito dal rapporto
+> presente nel repository importato.
+
+# VERIFICA — Revisione architetturale TAB Azioni: analisi preliminare (nessuna modifica)
+
+**Data:** 16-12-2026 · **SOLO ANALISI — nessun file sorgente modificato, nessun test eseguito per questa revisione.**
+**In attesa del via per procedere alle modifiche** (come richiesto: non si inizia finché questa analisi non è presentata).
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. Sistema progressivo attuale — flusso ricostruito dal codice
+
+```
+_inoltra()                                    [isola_controllore.py:3049]
+  plan_action(..., fase_progressiva=True)     ← chiamata 1 a Gemma
+  prepara_ritorno(..., aggiungi=False)        ← rientro RINVIATO a una "fase finale"
+  start_staged(goal, requester="emi", posizione_emi, ritorno)
+  append_phase(outcome)                       ← prima fase (controllo _phase_matches_goal)
+      │
+      ▼  passi eseguiti (begin/complete_current_step, durata reale)
+PHASE_COMPLETED → _richiedi_decisione_progressiva()      [controllore]
+      → controllore.rivalutatore = ciclo_ponte.richiedi_rivalutazione  [shell:1773]
+      → thread: plan_next_phase()                         ← chiamata 2, 3, … a Gemma
+      → coda _decisioni_progressive
+      → _applica_decisioni_progressive()                  [controllore:1438,1529]
+            ├─ continua  → append_phase()  (repeated_phase / phase_limit / goal_mismatch → cancel)
+            ├─ completato → finish_after_phase → COMPLETATO
+            └─ invalido  → retry (max 3) → "attività in sospeso"
+      │
+      ▼
+TAB AZIONI: _aggiorna_azione() ramo progressivo  [finestra Qt:1754-1866]
+  phase_number, phase_goal, completed_steps, contatore "x/y", "attesa di decisione"
+```
+
+**Conteggio dei richiami (tutto il repository):**
+
+| simbolo | def | chiamate |
+|---|---|---|
+| `start_staged` | 1 | 7 |
+| `append_phase` | 1 | 9 |
+| `plan_next_phase` | 1 | 1 |
+| `_richiedi_decisione_progressiva` | 1 | 3 |
+| `_applica_decisioni_progressive` | 1 | 1 |
+| `_phase_matches_goal` / `_phase_similarity` | 1 / 1 | 6 / 2 |
+| `wait_staged_for_emi` / `resume_staged_decision` | 1 / 1 | 1 / 1 |
+| stato/decisioni nel Controllore (`_decisione*`) | — | **38 occorrenze** |
+| stati `IN_ATTESA_DI_DECISIONE` / `WAITING_EMI` / `decision_display` in `isola_azioni` | — | 17 |
+
+---
+
+## 1. Funzioni da SOSTITUIRE (sistema progressivo)
+
+| funzione | file:riga | ruolo oggi | test che la citano |
+|---|---|---|---|
+| `start_staged()` | `isola_azioni.py:604` | episodio a fasi con `posizione_emi`, `ritorno`, `staged` | `test_afk`, `test_condivisa`, `test_pannelli`, `test_problemi` |
+| `append_phase()` | `isola_azioni.py` | aggiunge la fase successiva + gate `_phase_matches_goal`/`_phase_similarity`/`phase_limit` | `test_afk`, `test_condivisa`, `test_pannelli`, `test_problemi` |
+| `wait_staged_for_emi()`, `resume_staged_decision()` | `isola_azioni.py` | chiarimento progressivo (attesa di Emi) | nessuno |
+| `plan_next_phase()` | `isola_pianificatore.py` | chiamata 2+ a Gemma per la fase seguente | `test_afk`, `test_h24` |
+| `_richiedi_decisione_progressiva()` | `isola_controllore.py` | accoda la richiesta di rivalutazione | `test_h24` |
+| `_applica_decisioni_progressive()` | `isola_controllore.py:1356` | applica la decisione (cancel su `goal_mismatch`) | `test_pannelli` |
+| coda `_decisioni_progressive` + `_decisione_sospesa/_richiesta_id/_fallimenti/_ritenta` | `isola_controllore.py` | stato di attesa fra una fase e l'altra | (statici in `test_h24`, `test_problemi`) |
+| ramo progressivo di `_inoltra()` | `isola_controllore.py:3085-3100` | `prepara_ritorno(aggiungi=False)` + `start_staged` + `append_phase` | `test_condivisa` (sez. 1) |
+| ramo progressivo di `_aggiorna_azione()` | `isola_finestra_qt_modificato.py:1754-1880` | fasi, numerazione, contatori `x/y`, passaggi completati | `test_fumetti` (6a-6d), `test_pannelli` |
+| stati/campi `staged`, `phase_number`, `phase_goal`, `completed_phases`, `finish_after_phase`, `decision_display`, `IN_ATTESA_DI_DECISIONE` | `isola_azioni.py` | ciclo di vita per fasi | — |
+| branca «chiarimento progressivo» di `_inoltra()` (`judge_reply`) | `isola_controllore.py:~3020` | domanda di Emi nel mezzo di una fase | `test_afk`, `test_h24` (solo presenza) |
+
+## 2. Funzioni da MANTENERE
+
+| area | funzioni | motivo |
+|---|---|---|
+| **chat / ingresso unico** | `_inoltra()` (nel suo insieme), `_chat()`, `gate_presenza()`, `_voce_isola()`, `_parla_in_chat()` | flussi di Emi invariati |
+| **motore azioni (nucleo)** | `start_generated()`, `begin_current_step()`, `complete_current_step()`, `advance()`, `_complete_episode()`, `_step_from_plan()`, `current_view()`, `_aggiorna_stanza()`, `_aggiorna_matrice()` | esecuzione reale con durate vere; è già «un passo alla volta» |
+| **AFK** | `start_afk()` (0.11.0), `_iniziativa()`, `decidi_afk()` | **è già il modello a decisione singola**: va Riusato, non duplicato |
+| **posizioni** | `leggi_presenza()`, `componi_stato()`, `scrivi_posizione()`, `percezione_sonora()`, `registra_spostamento_emi()`, `resolve_house_room()` | regole della casa intatte |
+| **memoria** | `_salva_resoconto()`, `registro_azioni()`, `contesto_assenza()`, `ORIGINE_AFK` + `registra_decisione_afk()` | resoconti e decisioni AFK |
+| **H24 / autonomia** | `richiedi_iniziativa()`, `_emi_attivo()`, `_sospendi_se_autonomo()`, `_avanza_azioni()`, sospensione/riprresa | invariati |
+| **attività condivisa** | `leggi_attivita_condivisa()`, `chiudi_attivita_condivisa()`, `segna_passaggio_attivita()`, `dichiara_conclusione()`, `_salva_attivita_condivisa()` | il residuo si scrive **alla fine dell'episodio**: funziona anche con decisione singola |
+| **rumore** | `_pianifica_rumore()` + rivalivazione dello stimolo | già autonomo, con doppio controllo |
+
+## 3. Funzioni obsolete ELIMINABILI (dopo la migrazione e l'aggiornamento dei test)
+
+`append_phase()` · `_phase_matches_goal()` · `_phase_similarity()` · `MAX_PROGRESSIVE_PHASES` · `_richiedi_decisione_progressiva()` · `_applica_decisioni_progressive()` · coda `_decisioni_progressive` + i 4 flag `_decisione_*` · `wait_staged_for_emi()` · `resume_staged_decision()` · `plan_next_phase()` · campi `staged/phase_number/phase_goal/completed_phases/finish_after_phase/decision_display` · stato `IN_ATTESA_DI_DECISIONE` · `start_staged()` (se sostituito dal nuovo avvio a decisione singola) · branca «chiarimento progressivo» + `judge_reply()` (se non serve ad altro).
+
+**Impatto sui test (da aggiornare, non da cancellare):** `test_condivisa` (2d-2f, 4h), `test_problemi` (2a-2f), `test_afk` (4h, 4i), `test_h24` (`plan_next_phase`, `_richiedi_decisione_progressiva`, `IN_ATTESA_DI_DECISIONE`), `test_p6` (`plan_next_phase`), `test_pannelli` (molte asserzioni statiche sul ramo progressivo e su `_applica_decisioni_progressive`).
+
+**Non eliminare:** `isola_azioni.py` e `isola_controllore.py` restano **necessari** (nucleo del motore, chat, memoria, H24): si rimuovono solo i metodi della tabella sopra.
+
+## 4. Nuovo flusso proposto
+
+```
+richiesta di Emi / rumore / iniziativa AFK
+  └─ UNA sola chiamata a Gemma:
+        • Emi   → plan_action(fase_progressiva=FALSE)  [o equivalente a decisione unica]
+        • rumore→ plan_action(origine="percezione ambientale")
+        • AFK   → decidi_afk()                          [già fatto]
+     Gemma restituisce: {azione, obiettivo, passi[…], frase?}  oppure {azione:false}
+  └─ avvio: start_decisione(goal, descrizione/frase, condivisa, posizione_emi)
+            (un solo passo corrente — come start_afk, generalizzato)
+  └─ esecuzione: begin/complete_current_step (durata reale) → _complete_episode
+  └─ NIENTE fase successiva, NIENTE rivalutazione, NIENTE coda decisioni
+  └─ nuova richiesta di Emi: l'episodio corrente viene annullato o messo in
+     sospeso (come già avviene per i messaggi durante un'azione) e la NUOVA
+     decisione sostituisce quella precedente nel TAB
+TAB AZIONI: una sola riga compiuta — attività attuale + frase di Gemma.
+            Nessuna numerazione, nessun contatore, nessun passaggio in attesa.
+```
+
+## 5. Rischi individuati
+
+**Movimento / posizione (§3 del richiesto)**
+1. **`posizione_emi` letta una sola volta**: `isola_controllore.py:2982` la legge **prima** di `plan_action` (decine di secondi) e la usa a `:3086` (`prepara_ritorno`) e `:3091` (`start_staged`). Se Emi si muove durante l'elaborazione, il valore è **superato** → è la causa più probabile del **ritorno automatico a una stanza non più giusta**. *Correzione minima:* rileggere `leggi_presenza()` **dopo** `plan_action`, subito prima di decidere il rientro.
+2. **`prepara_ritorno(aggiungi=False)`** (riga 661): in modalità progressiva restituisce la stanza di ritorno **senza inserirla** («ritorno rinviato a fase finale»). Con decisione singola **non esiste più una fase finale**: bisogna scegliere esplicitamente (inserire il rientro nel piano unico **oppure** non prevederlo) — altrimenti il ritorno non avverrebbe mai, oppure resterebbe un `ritorno` orfano nello stato.
+3. **Un solo spostamento per richiesta**: oggi il rientro è un passo `muovi` aggiunto; con decisione singola il piano è composto da una volta sola → verificare che **non** parta un secondo movimento (rientro duplicato).
+4. **Percezioni obsolete/duplicate**: `_pianifica_rumore` (shell:830) **già rivalida** lo stimolo dopo `plan_action` (`percezione_sonora()` deve ancora dare stimolo) e c'è la finestra `_rumore_ripresa_da`. Rischio residuo: **un solo stimolo per movimento** — va verificato che `ultimo_evento_ambientale()` non riemetta lo stesso evento a ogni tick.
+
+**Percezione sonora / collegamento UI (§4 del richiesto) — VERIFICATO**
+- `registra_spostamento_emi()` è chiamato **solo** da `isola_ui.py:1103-1105`, cioè dalla finestra **CustomTkinter RETIRATA**. La **finestra Qt non lo chiama**: scrive la posizione (`scrivi_posizione`, Qt:1443) ma **non registra l'evento di movimento** → `eventi_ambientali()` resta vuoto e `percezione_sonora()` cade sul fallback `p.emi` (stanza **attuale** di Emi) invece della **provenienza**. **Collegamento UI Qt → `registra_spostamento_emi` MANCANTE.**
+- Conseguenza: con click di Emi, la provenienza del rumore non è disponibile e ogni movimento può essere percepito due volte (provenienza attuale + evento successivo).
+- Classificazione richiesta: **movimento volontario di Emi** = click Qt → `scrivi_posizione` (+ `registra_spostamento_emi`, da aggiungere); **rumore ambientale reale** = `percezione_sonora()` solo se `stato == DIVERSE` e c'è un evento/stimolo valido; **iniziativa autonoma** = `start_generated/requester="isola"` (nessun rumore).
+
+**AFK (§5)** — `start_afk()` + `decidi_afk()` **sono già il modello a decisione singola**: il rischio è solo di **non duplicarli** (riusare lo stesso percorso) e di non rompere la registrazione `ORIGINE_AFK`.
+
+**Attività condivise (§5)** — `_salva_attivita_condivisa()` scrive il residuo **alla fine di ogni episodio** (sia `GENERATA` sia il ramo `fase_finale`): con decisione singola lo scrittorio va **spostato/unificato** su un unico punto di fine episodio, altrimenti il residuo smette di essere aggiornato e `contesto_assenza()`/`registro_azioni()` perdono l'avanzamento. Il `passaggio` e la chiusura esplicita restano invariati.
+
+**Rischi minori:** perdita del gate `_phase_matches_goal` (più nessun controllo di pertinenza fra fasi — non serve più, ma va compensato dal fatto che la decisione è unica); `judge_reply`/chiarimento progressivo diventa orfano; 4 suite di test da aggiornare.
+
+## 6. Test previsti (preparati, NON eseguiti)
+
+| # | scenario | cosa verificherà |
+|---|---|---|
+| T1 | Emi e Isola in cucina, richiesta «andiamo in soggiorno» | **uno** spostamento, posizione aggiornata una volta, nessun ritorno automatico non richiesto, **una** risposta in chat |
+| T2 | Emi cambia stanza **mentre Gemma sta elaborando** | la posizione di Emi riletta **dopo** `plan_action`: nessun rientro su stanza superata |
+| T3 | movimento autonomo di Isola dopo un rumore | stimolo rivalidato, **nessun** movimento aggiuntivo da percezione duplicata, saluto spontaneo invariato |
+| T4 | attività condivisa fra Emi e Isola | residuo riscritto a fine episodio con decisione singola, H24/`contesto_assenza` invariati |
+| T5 | iniziativa autonoma AFK | `decidi_afk` + `start_afk` invariati, registrazione `ORIGINE_AFK` invariata |
+| T6 | nuova attività che sostituisce quella precedente nel TAB | il TAB mostra **solo** la decisione corrente, senza numerazione/contatori/cronologia |
+
+## 7. Cosa NON verrà toccato (vincoli confermati)
+
+Nessun nuovo motore cognitivo, nessun livello di pianificazione, nessun prompt
+della chat modificato, `isola_llm.py` e le priorità intatti, regole della casa e
+aggiornamento reale della posizione conservati, H24/AFK/memoria/desideri/
+intuizioni/conversazione preservati. `isola_azioni.py` e `isola_controllore.py`
+**non** vengono eliminati: solo i metodi della sez. 1, e **dopo** l'aggiornamento
+dei test che li citano.
+
+---
+
+## 8. Stato
+
+**Analisi presentata, nessuna modifica effettuata.** In attesa dell'approvazione
+per procedere con: (1) nuovo flusso a decisione singola, (2) correzione del
+ritorno automatico e della lettura della posizione di Emi, (3) collegamento
+UI Qt → `registra_spostamento_emi()`, (4) rimodellazione del TAB Azioni,
+(5) aggiornamento dei test (T1-T6) e delle suite che citano le funzioni
+progressive.
+
+**Test eseguiti per questa fase: nessuno** (fase di analisi). Restano valide le
+esecuzioni precedenti: 612 verifiche verdi + `test_pannelli` 833/13 preesistenti.
+
+---
+
+# VERIFICA importato da github.com/riflettosamente/isola (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` come arrivato dal repository
+> importato (analisi della revisione architetturale TAB Azioni, con l'aggiunta
+> di lavoro successivo). Sostituito dalla valutazione delle modifiche.
+
+# VERIFICA — Revisione architetturale TAB Azioni: analisi preliminare (nessuna modifica)
+
+**Data:** 16-12-2026 · **SOLO ANALISI — nessun file sorgente modificato, nessun test eseguito per questa revisione.**
+**In attesa del via per procedere alle modifiche** (come richiesto: non si inizia finché questa analisi non è presentata).
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. Sistema progressivo attuale — flusso ricostruito dal codice
+
+```
+_inoltra()                                    [isola_controllore.py:3049]
+  plan_action(..., fase_progressiva=True)     ← chiamata 1 a Gemma
+  prepara_ritorno(..., aggiungi=False)        ← rientro RINVIATO a una "fase finale"
+  start_staged(goal, requester="emi", posizione_emi, ritorno)
+  append_phase(outcome)                       ← prima fase (controllo _phase_matches_goal)
+      │
+      ▼  passi eseguiti (begin/complete_current_step, durata reale)
+PHASE_COMPLETED → _richiedi_decisione_progressiva()      [controllore]
+      → controllore.rivalutatore = ciclo_ponte.richiedi_rivalutazione  [shell:1773]
+      → thread: plan_next_phase()                         ← chiamata 2, 3, … a Gemma
+      → coda _decisioni_progressive
+      → _applica_decisioni_progressive()                  [controllore:1438,1529]
+            ├─ continua  → append_phase()  (repeated_phase / phase_limit / goal_mismatch → cancel)
+            ├─ completato → finish_after_phase → COMPLETATO
+            └─ invalido  → retry (max 3) → "attività in sospeso"
+      │
+      ▼
+TAB AZIONI: _aggiorna_azione() ramo progressivo  [finestra Qt:1754-1866]
+  phase_number, phase_goal, completed_steps, contatore "x/y", "attesa di decisione"
+```
+
+**Conteggio dei richiami (tutto il repository):**
+
+| simbolo | def | chiamate |
+|---|---|---|
+| `start_staged` | 1 | 7 |
+| `append_phase` | 1 | 9 |
+| `plan_next_phase` | 1 | 1 |
+| `_richiedi_decisione_progressiva` | 1 | 3 |
+| `_applica_decisioni_progressive` | 1 | 1 |
+| `_phase_matches_goal` / `_phase_similarity` | 1 / 1 | 6 / 2 |
+| `wait_staged_for_emi` / `resume_staged_decision` | 1 / 1 | 1 / 1 |
+| stato/decisioni nel Controllore (`_decisione*`) | — | **38 occorrenze** |
+| stati `IN_ATTESA_DI_DECISIONE` / `WAITING_EMI` / `decision_display` in `isola_azioni` | — | 17 |
+
+---
+
+## 1. Funzioni da SOSTITUIRE (sistema progressivo)
+
+| funzione | file:riga | ruolo oggi | test che la citano |
+|---|---|---|---|
+| `start_staged()` | `isola_azioni.py:604` | episodio a fasi con `posizione_emi`, `ritorno`, `staged` | `test_afk`, `test_condivisa`, `test_pannelli`, `test_problemi` |
+| `append_phase()` | `isola_azioni.py` | aggiunge la fase successiva + gate `_phase_matches_goal`/`_phase_similarity`/`phase_limit` | `test_afk`, `test_condivisa`, `test_pannelli`, `test_problemi` |
+| `wait_staged_for_emi()`, `resume_staged_decision()` | `isola_azioni.py` | chiarimento progressivo (attesa di Emi) | nessuno |
+| `plan_next_phase()` | `isola_pianificatore.py` | chiamata 2+ a Gemma per la fase seguente | `test_afk`, `test_h24` |
+| `_richiedi_decisione_progressiva()` | `isola_controllore.py` | accoda la richiesta di rivalutazione | `test_h24` |
+| `_applica_decisioni_progressive()` | `isola_controllore.py:1356` | applica la decisione (cancel su `goal_mismatch`) | `test_pannelli` |
+| coda `_decisioni_progressive` + `_decisione_sospesa/_richiesta_id/_fallimenti/_ritenta` | `isola_controllore.py` | stato di attesa fra una fase e l'altra | (statici in `test_h24`, `test_problemi`) |
+| ramo progressivo di `_inoltra()` | `isola_controllore.py:3085-3100` | `prepara_ritorno(aggiungi=False)` + `start_staged` + `append_phase` | `test_condivisa` (sez. 1) |
+| ramo progressivo di `_aggiorna_azione()` | `isola_finestra_qt_modificato.py:1754-1880` | fasi, numerazione, contatori `x/y`, passaggi completati | `test_fumetti` (6a-6d), `test_pannelli` |
+| stati/campi `staged`, `phase_number`, `phase_goal`, `completed_phases`, `finish_after_phase`, `decision_display`, `IN_ATTESA_DI_DECISIONE` | `isola_azioni.py` | ciclo di vita per fasi | — |
+| branca «chiarimento progressivo» di `_inoltra()` (`judge_reply`) | `isola_controllore.py:~3020` | domanda di Emi nel mezzo di una fase | `test_afk`, `test_h24` (solo presenza) |
+
+## 2. Funzioni da MANTENERE
+
+| area | funzioni | motivo |
+|---|---|---|
+| **chat / ingresso unico** | `_inoltra()` (nel suo insieme), `_chat()`, `gate_presenza()`, `_voce_isola()`, `_parla_in_chat()` | flussi di Emi invariati |
+| **motore azioni (nucleo)** | `start_generated()`, `begin_current_step()`, `complete_current_step()`, `advance()`, `_complete_episode()`, `_step_from_plan()`, `current_view()`, `_aggiorna_stanza()`, `_aggiorna_matrice()` | esecuzione reale con durate vere; è già «un passo alla volta» |
+| **AFK** | `start_afk()` (0.11.0), `_iniziativa()`, `decidi_afk()` | **è già il modello a decisione singola**: va Riusato, non duplicato |
+| **posizioni** | `leggi_presenza()`, `componi_stato()`, `scrivi_posizione()`, `percezione_sonora()`, `registra_spostamento_emi()`, `resolve_house_room()` | regole della casa intatte |
+| **memoria** | `_salva_resoconto()`, `registro_azioni()`, `contesto_assenza()`, `ORIGINE_AFK` + `registra_decisione_afk()` | resoconti e decisioni AFK |
+| **H24 / autonomia** | `richiedi_iniziativa()`, `_emi_attivo()`, `_sospendi_se_autonomo()`, `_avanza_azioni()`, sospensione/riprresa | invariati |
+| **attività condivisa** | `leggi_attivita_condivisa()`, `chiudi_attivita_condivisa()`, `segna_passaggio_attivita()`, `dichiara_conclusione()`, `_salva_attivita_condivisa()` | il residuo si scrive **alla fine dell'episodio**: funziona anche con decisione singola |
+| **rumore** | `_pianifica_rumore()` + rivalivazione dello stimolo | già autonomo, con doppio controllo |
+
+## 3. Funzioni obsolete ELIMINABILI (dopo la migrazione e l'aggiornamento dei test)
+
+`append_phase()` · `_phase_matches_goal()` · `_phase_similarity()` · `MAX_PROGRESSIVE_PHASES` · `_richiedi_decisione_progressiva()` · `_applica_decisioni_progressive()` · coda `_decisioni_progressive` + i 4 flag `_decisione_*` · `wait_staged_for_emi()` · `resume_staged_decision()` · `plan_next_phase()` · campi `staged/phase_number/phase_goal/completed_phases/finish_after_phase/decision_display` · stato `IN_ATTESA_DI_DECISIONE` · `start_staged()` (se sostituito dal nuovo avvio a decisione singola) · branca «chiarimento progressivo» + `judge_reply()` (se non serve ad altro).
+
+**Impatto sui test (da aggiornare, non da cancellare):** `test_condivisa` (2d-2f, 4h), `test_problemi` (2a-2f), `test_afk` (4h, 4i), `test_h24` (`plan_next_phase`, `_richiedi_decisione_progressiva`, `IN_ATTESA_DI_DECISIONE`), `test_p6` (`plan_next_phase`), `test_pannelli` (molte asserzioni statiche sul ramo progressivo e su `_applica_decisioni_progressive`).
+
+**Non eliminare:** `isola_azioni.py` e `isola_controllore.py` restano **necessari** (nucleo del motore, chat, memoria, H24): si rimuovono solo i metodi della tabella sopra.
+
+## 4. Nuovo flusso proposto
+
+```
+richiesta di Emi / rumore / iniziativa AFK
+  └─ UNA sola chiamata a Gemma:
+        • Emi   → plan_action(fase_progressiva=FALSE)  [o equivalente a decisione unica]
+        • rumore→ plan_action(origine="percezione ambientale")
+        • AFK   → decidi_afk()                          [già fatto]
+     Gemma restituisce: {azione, obiettivo, passi[…], frase?}  oppure {azione:false}
+  └─ avvio: start_decisione(goal, descrizione/frase, condivisa, posizione_emi)
+            (un solo passo corrente — come start_afk, generalizzato)
+  └─ esecuzione: begin/complete_current_step (durata reale) → _complete_episode
+  └─ NIENTE fase successiva, NIENTE rivalutazione, NIENTE coda decisioni
+  └─ nuova richiesta di Emi: l'episodio corrente viene annullato o messo in
+     sospeso (come già avviene per i messaggi durante un'azione) e la NUOVA
+     decisione sostituisce quella precedente nel TAB
+TAB AZIONI: una sola riga compiuta — attività attuale + frase di Gemma.
+            Nessuna numerazione, nessun contatore, nessun passaggio in attesa.
+```
+
+## 5. Rischi individuati
+
+**Movimento / posizione (§3 del richiesto)**
+1. **`posizione_emi` letta una sola volta**: `isola_controllore.py:2982` la legge **prima** di `plan_action` (decine di secondi) e la usa a `:3086` (`prepara_ritorno`) e `:3091` (`start_staged`). Se Emi si muove durante l'elaborazione, il valore è **superato** → è la causa più probabile del **ritorno automatico a una stanza non più giusta**. *Correzione minima:* rileggere `leggi_presenza()` **dopo** `plan_action`, subito prima di decidere il rientro.
+2. **`prepara_ritorno(aggiungi=False)`** (riga 661): in modalità progressiva restituisce la stanza di ritorno **senza inserirla** («ritorno rinviato a fase finale»). Con decisione singola **non esiste più una fase finale**: bisogna scegliere esplicitamente (inserire il rientro nel piano unico **oppure** non prevederlo) — altrimenti il ritorno non avverrebbe mai, oppure resterebbe un `ritorno` orfano nello stato.
+3. **Un solo spostamento per richiesta**: oggi il rientro è un passo `muovi` aggiunto; con decisione singola il piano è composto da una volta sola → verificare che **non** parta un secondo movimento (rientro duplicato).
+4. **Percezioni obsolete/duplicate**: `_pianifica_rumore` (shell:830) **già rivalida** lo stimolo dopo `plan_action` (`percezione_sonora()` deve ancora dare stimolo) e c'è la finestra `_rumore_ripresa_da`. Rischio residuo: **un solo stimolo per movimento** — va verificato che `ultimo_evento_ambientale()` non riemetta lo stesso evento a ogni tick.
+
+**Percezione sonora / collegamento UI (§4 del richiesto) — VERIFICATO**
+- `registra_spostamento_emi()` è chiamato **solo** da `isola_ui.py:1103-1105`, cioè dalla finestra **CustomTkinter RETIRATA**. La **finestra Qt non lo chiama**: scrive la posizione (`scrivi_posizione`, Qt:1443) ma **non registra l'evento di movimento** → `eventi_ambientali()` resta vuoto e `percezione_sonora()` cade sul fallback `p.emi` (stanza **attuale** di Emi) invece della **provenienza**. **Collegamento UI Qt → `registra_spostamento_emi` MANCANTE.**
+- Conseguenza: con click di Emi, la provenienza del rumore non è disponibile e ogni movimento può essere percepito due volte (provenienza attuale + evento successivo).
+- Classificazione richiesta: **movimento volontario di Emi** = click Qt → `scrivi_posizione` (+ `registra_spostamento_emi`, da aggiungere); **rumore ambientale reale** = `percezione_sonora()` solo se `stato == DIVERSE` e c'è un evento/stimolo valido; **iniziativa autonoma** = `start_generated/requester="isola"` (nessun rumore).
+
+**AFK (§5)** — `start_afk()` + `decidi_afk()` **sono già il modello a decisione singola**: il rischio è solo di **non duplicarli** (riusare lo stesso percorso) e di non rompere la registrazione `ORIGINE_AFK`.
+
+**Attività condivise (§5)** — `_salva_attivita_condivisa()` scrive il residuo **alla fine di ogni episodio** (sia `GENERATA` sia il ramo `fase_finale`): con decisione singola lo scrittorio va **spostato/unificato** su un unico punto di fine episodio, altrimenti il residuo smette di essere aggiornato e `contesto_assenza()`/`registro_azioni()` perdono l'avanzamento. Il `passaggio` e la chiusura esplicita restano invariati.
+
+**Rischi minori:** perdita del gate `_phase_matches_goal` (più nessun controllo di pertinenza fra fasi — non serve più, ma va compensato dal fatto che la decisione è unica); `judge_reply`/chiarimento progressivo diventa orfano; 4 suite di test da aggiornare.
+
+## 6. Test previsti (preparati, NON eseguiti)
+
+| # | scenario | cosa verificherà |
+|---|---|---|
+| T1 | Emi e Isola in cucina, richiesta «andiamo in soggiorno» | **uno** spostamento, posizione aggiornata una volta, nessun ritorno automatico non richiesto, **una** risposta in chat |
+| T2 | Emi cambia stanza **mentre Gemma sta elaborando** | la posizione di Emi riletta **dopo** `plan_action`: nessun rientro su stanza superata |
+| T3 | movimento autonomo di Isola dopo un rumore | stimolo rivalidato, **nessun** movimento aggiuntivo da percezione duplicata, saluto spontaneo invariato |
+| T4 | attività condivisa fra Emi e Isola | residuo riscritto a fine episodio con decisione singola, H24/`contesto_assenza` invariati |
+| T5 | iniziativa autonoma AFK | `decidi_afk` + `start_afk` invariati, registrazione `ORIGINE_AFK` invariata |
+| T6 | nuova attività che sostituisce quella precedente nel TAB | il TAB mostra **solo** la decisione corrente, senza numerazione/contatori/cronologia |
+
+## 7. Cosa NON verrà toccato (vincoli confermati)
+
+Nessun nuovo motore cognitivo, nessun livello di pianificazione, nessun prompt
+della chat modificato, `isola_llm.py` e le priorità intatti, regole della casa e
+aggiornamento reale della posizione conservati, H24/AFK/memoria/desideri/
+intuizioni/conversazione preservati. `isola_azioni.py` e `isola_controllore.py`
+**non** vengono eliminati: solo i metodi della sez. 1, e **dopo** l'aggiornamento
+dei test che li citano.
+
+---
+
+## 8. Stato dell'implementazione
+
+**Implementazione preparata sul ramo `fix/tab-azioni-decisione-unica`.**
+Non è stata modificata `main`. Il flusso standard delle richieste di Emi
+usa ora una sola decisione di `plan_action()` e avvia il piano completo con
+`start_generated()`. I passi restano nel motore soltanto per l'esecuzione
+fisica simulata; il TAB Azioni mostra la frase completa di Gemma e l'attività,
+senza fasi, liste o contatori.
+
+### File modificati
+
+- `isola_pianificatore.py` — versione 0.14.0: campo `frase` nel piano,
+  validazione con minimo di un passo e frase destinata al TAB Azioni.
+- `isola_azioni.py` — versione 0.12.0: conserva `frase` nell'episodio;
+  `cancel()` salva prima il residuo dell'attività condivisa.
+- `isola_controllore.py` — versione 1.0.0: non avvia più episodi staged
+  per le richieste normali; rilegge le posizioni dopo Gemma; una nuova
+  richiesta operativa sostituisce l'episodio precedente sotto il lock
+  di avanzamento. La posizione di Isola viene riletta dopo Gemma; nessun
+  rientro automatico viene aggiunto al piano. I messaggi conversazionali
+  lasciano proseguire l'attività.
+- `isola_finestra_qt_modificato.py` — versione 1.0.0: TAB Azioni compatto,
+  con una sola attività e la frase di Gemma; registra i cambi stanza di Emi.
+- `isola_posizioni.py` — versione 0.5.0: un solo evento di movimento
+  pendente; evento superato o consumato non viene riproposto; lo stimolo
+  sonoro è localizzato nella stanza di arrivo.
+- `isola_customtkinter.pyw` — versione 1.6.0: rivalida e consuma l'evento
+  sonoro una sola volta; se esiste già un episodio attivo, il rumore non
+  avvia un secondo movimento.
+
+### Codice progressivo legacy
+
+Le funzioni `start_staged()`, `append_phase()`, `plan_next_phase()`,
+`_applica_decisioni_progressive()` e i relativi campi sono ancora presenti
+per compatibilità con i vecchi episodi e con le suite statiche. Il nuovo
+percorso standard non li invoca. La rimozione definitiva è rinviata a una
+pulizia successiva, dopo aver aggiornato e verificato le suite che li
+riferiscono. Gli episodi staged legacy in stato `IN_ATTESA_DI_DECISIONE`
+non vengono più rivalutati automaticamente.
+
+### Verifiche e limiti
+
+- Verificata staticamente la presenza del nuovo avvio `start_generated()`
+  e l'assenza di `start_staged()` nel ramo standard di `_inoltra()`.
+- Verificata la rilettura della posizione dopo la chiamata a Gemma.
+- Un episodio richiesto da Emi viene sospeso durante la classificazione di
+  un nuovo messaggio; se Gemma riconosce conversazione, viene ripreso con
+  compensazione del tempo. Se riconosce una nuova azione, viene sostituito.
+- Verificato il collegamento Qt → `registra_spostamento_emi()`.
+- Verificato il consumo dell'evento sonoro dopo decisione, stimolo scaduto
+  o presenza di un episodio già attivo.
+- Verificato che il residuo condiviso venga aggiornato prima di passare
+  il contesto della nuova decisione a Gemma e conservato anche alla
+  cancellazione dell'episodio precedente.
+- Il Pianificatore imposta `imprevisto: null`: nessun episodio operativo
+  apre un secondo ciclo di decisione o resta sospeso in attesa di una fase.
+- Quando una nuova richiesta sostituisce un'iniziativa AFK, il Controllore
+  azzera il latch di sospensione precedente: la nuova azione di Emi può
+  iniziare subito e non eredita il blocco dell'attività autonoma.
+- L'ID dell'episodio viene marcato come già risposto prima della chiamata
+  chat, così il tick non può anticipare una seconda battuta mentre Gemma
+  sta ancora formulando la risposta.
+- Nessun workflow GitHub Actions è configurato per questo commit.
+- **Non eseguiti** `py_compile`, test automatici locali o prove con LM Studio.
+  I numeri delle suite precedenti (612 verifiche verdi e 833/13 in
+  `test_pannelli`) non sono attribuibili a questa implementazione.
+
+### Prove PC ancora necessarie
+
+| # | scenario | risultato atteso |
+|---|---|---|
+| T1 | Emi e Isola in cucina, richiesta «andiamo in soggiorno» | un solo episodio, nessun ritorno automatico |
+| T2 | Emi cambia stanza mentre Gemma elabora | nessun uso della posizione precedente |
+| T3 | click stanza durante un'attività già avviata | evento consumato, nessun secondo movimento |
+| T4 | Emi si sposta senza chiedere un'azione | un solo stimolo verso la stanza di arrivo, se Isola è altrove |
+| T5 | attività condivisa interrotta da una nuova richiesta | residuo precedente conservato |
+| T6 | messaggio conversazionale durante un'attività | chat normale, attività invariata |
+| T7 | nuova richiesta operativa durante un'attività | episodio precedente annullato e sostituito |
+| T8 | iniziativa AFK | decisione AFK, memoria e silenzio in chat invariati |
+
+**Stato:** implementazione sul ramo dedicato, in attesa di revisione e prove
+automatiche/runtime. Nessuna dichiarazione di test superati per questa fase.
+
+---
+
+# CONTROLLO MODIFICHE E VALUTAZIONE (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della diagnosi del
+> tool calling (Isola, vai in Cucina). Testo invariato.
+
+# VERIFICA — Controllo delle modifiche dall'ultimo aggiornamento e valutazione
+
+**Data:** 18-12-2026 · **solo analisi e verifica: nessun sorgente modificato in questo giro · nessuna prova runtime con LM Studio.**
+
+> **Archivio.** I report precedenti (analisi TAB Azioni inclusa) sono in
+> `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. Perimetro del controllo
+
+| cosa | esito |
+|---|---|
+| Nuovi commit upstream rispetto all'import (`248b2d3`) | **nessuno** — HEAD invariato |
+| Fedeltà dell'import: albero del repo vs `isola/` | **identico** per tutti i 22 moduli (`diff -rq`: differiscono solo `VERIFICA.md`, `ROADMAP_ISOLA.md`, `docs/`, `tests/`, che ho mappato nei percorsi del progetto) |
+| Storia disponibile | 30 commit, da `a0a06b6` a `248b2d3` |
+| Fonti usate per la valutazione | `docs/ROADMAP_ISOLA.md` (registro operativo), `docs/VERIFICA_MENTE_CORPO_CHAT.md`, `VERIFICA_MEMORYVISION_JFIF.md`, `VERIFICA_MEMORYVISION_ROUTING.md`, lettura diretta dei sorgenti, `git log` |
+
+---
+
+## 1. Cosa è cambiato rispetto al mio ultimo report
+
+### 1.1 Migrazione «mente-corpo» (tema dominante, 9 commit)
+
+- **Il Controllore è il decisore; il Pianificatore è solo fallback.** `isola_controllore.py:44` — *«Il normale messaggio di Emi non passa più da `plan_action()` prima della…»*; `:55` — *«Le richieste di Emi usano una sola `plan_action()` e `start_generated()`»*; `isola_pianificatore.py:10` — *«…del CicloPonte non intercettati dal Controllore»*. Coerente con la ROADMAP §3: *«Nel runtime Qt il Pianificatore non è il decisore di Isola»*.
+- **Le decisioni AFK/H24 sono uscite dalla shell.** Non esistono più `def richiedi_iniziativa`, `def decidi_afk`, `def _iniziativa` **nessuna** in `isola_customtkinter.pyw` (0 def). Nuove porte nel Controllore: `_avvia_turno_iniziativa()` (`:1843`), `decidi_iniziativa_autonoma()` (`:1993`), `_iniziativa_autonoma()` (`:2936`). La decisione avviene **nel turno cognitivo interno di `Conversazione`** (ora locale, fascia, posizione, contesto), come da ROADMAP §1.
+- **Le fasi progressive non passano più dal Pianificatore.** `plan_next_phase()` **non è più chiamato** (solo 2 occorrenze, entrambe in commenti: `isola_controllore.py:25`, shell `:26`). Al suo posto: **strumento `decidi_prossima_fase`** registrato in shell `:1504` → `controllore.decidi_prossima_fase` (`:3426`). **`_applica_decisioni_progressive` è sparito del tutto** (0 def, 0 chiamate); `_richiedi_decisione_progressiva()` **resta** (`:1462`, chiamato `:1796` e `:2878`).
+
+### 1.2 Due miei rilievi risolti (quelli della mia analisi)
+
+| mio rilievo | correzione trovata | evidenza |
+|---|---|---|
+| **UI Qt non registrava i movimenti di Emi** → `percezione_sonora()` cadeva sul fallback | la finestra Qt ora chiama `registra_spostamento_emi()` | `isola_finestra_qt_modificato.py:1455-1456` |
+| **Percezioni duplicate/obsolete** (un evento riemesso a ogni tick) | **un solo evento pendente**, con lock | `isola_posizioni.py:201` *«un solo movimento reale ancora percepibile»*, `:224-225` `_EVENTI[:] = [evento]` + `_EVENTI_LOCK`, versione `0.5.0` |
+
+### 1.3 Altre modifiche
+
+- **Nuovo modulo** `isola/isola_validazione_piano.py` (`validate_plan`, `sanitize_step`, `sanitize_ripresa`, `sanitize_judgement`) estratto da Pianificatore/Controllore, con test dedicato `tests/test_isola_validazione_piano.py` (unittest).
+- **Pulizia legacy**: `1bdf35b` rimuove le decisioni legacy dal Pianificatore · `ebc5439` pulisce il fallback del CicloPonte · `e0deff3` completa la rimozione del vecchio corpo di ripresa · `e79446c` chiarisce i metodi legacy non più usati.
+- **Ripresa AFK**: `3cf7651` backoff fra tentativi ravvicinati · `7bf7ec2`/`4e78966`/`19093c0` decisione di ripresa trasferita a Isola e registrata come strumento · `d298e6b` correzione di una decisione AFK non valida · `4e7a399` tool delle decisioni autonome monouso.
+- **Turni interni serializzati**: `087c7b8`/`6fbd11f` serializzazione del Ponte e dei turni cognitivi · `fa72128` stato dei turni esposto al runtime · `6b9f248` contesto completo preservato nei turni interni · `fc3794a`/`e26e376` messaggi Ponte non consumati durante i turni autonomi.
+- **Escaping**: `248b2d3` (ultimo commit) corregge l'escaping delle istruzioni sulle azioni fisiche in `isola_conversazione.py` (2 righe).
+- **Documenti nuovi**: `docs/ROADMAP_ISOLA.md` (registro operativo con legenda che distingue test automatici / verifica statica / LM Studio / PC di Emi), `docs/VERIFICA_MENTE_CORPO_CHAT.md`, `docs/VERIFICA_MEMORYVISION_JFIF.md`, `docs/VERIFICA_MEMORYVISION_ROUTING.md`.
+- **Reintegrità**: `isola_finestra_qt.py` è di nuovo presente; `motivo_blocco()` è tornato in `isola_cognizione.py`; restano assenti `run_until_blocked()` e i tre `owui_tool_*` (pulizie confermate).
+
+### 1.4 Cosa è sopravvissuto del mio lavoro (verificato)
+
+| mio intervento | stato |
+|---|---|
+| doppia risposta in chat (`_risposte_chat`, gate in `_avanza_azioni`) | **presente** (4 occorrenze in `isola_controllore.py`) |
+| attività condivisa (`leggi_attivita_condivisa`, `chiudi_attivita_condivisa`, `segna_passaggio_attivita`, `dichiara_conclusione`) | **presente** |
+| memoria AFK (`ORIGINE_AFK`, `registra_decisione_afk`) | **presente** |
+| `start_afk()` (decisione singola AFK) | **presente** (2 occorrenze in `isola_azioni.py`) |
+| rimozioni (`run_until_blocked`, 3 `owui_tool_*`) | **confermate assenti** |
+
+---
+
+## 2. Valutazioni
+
+### 2.1 Punti di forza
+
+1. **La direzione è esattamente quella dell'analisi**: un solo decisore (Controllore + turno cognitivo), Pianificatore ridotto a fallback, decisioni AFK/H24 fuori dalla shell. Riduce i due problemi che avevo segnalato (doppio decisore, chiamate ripetute a Gemma per fase).
+2. **I miei due rilievi su movimento e rumore sono stati risolti** (registrazione movimenti dalla Qt, unico evento pendente) — erano i punti che avevo classificati come «collegamento mancante» e «percezioni duplicate».
+3. **Modulo di validazione estratto e testato** (`isola_validazione_piano.py` + `tests/`): separazione dei vincoli di piano dal decisore, con test unitari propri.
+4. **La ROADMAP adotta la disciplina richiesta**: legenda che distingue test automatici / verifica statica / LM Studio / PC, divieto di segnare «completato» solo perché i test stub sono verdi, regola «aggiornare questo stesso documento» — coerente col metodo che avevo ereditato.
+5. **Le pulizie confermate** (nessun ritorno di codice morto) e i miei interventi sopravvissuti senza conflitti.
+
+### 2.2 Criticità e rischi
+
+| # | criticità | evidenza | gravità |
+|---|---|---|---|
+| C1 | **Documentazione stantia nella shell**: lo changelog `1.5.0`/`1.5.1` (testo mio) descrive `_iniziativa()` + `decidi_afk()`, funzioni **non più presenti** (0 `def` in tutta la shell). Chi legge la testata della shell descrive un flusso che non esiste più. | `isola_customtkinter.pyw` (5 occorrenze di `decidi_afk`/`richiedi_iniziativa`, tutte in commenti) | **alta** (inganna chi legge il codice) |
+| C2 | **Le nostre 7 suite su 11 non sono allineate**: 4 crash (`AttributeError: 'CicloPonte' object has no attribute 'richiedi_iniziativa'`), 6 falli su stringhe di versione, 2 falli comportamentali (`test_problemi 3a/3b`, `test_p5 T4c`) | esecuzione di `tools/test_*.py` | **alta** (verifica automatica parzialmente cieca) |
+| C3 | **1 test del repo fallito**: `test_isola_validazione_piano.test_refusal_is_normalized_and_category_is_allowlisted` si aspetta `condizioni: ['una','due','tre']`, il codice restituisce `['una','due']` | `tests/test_isola_validazione_piano.py:53` | **media** (difetto del repo importato, non dell'import) |
+| C4 | **`public/files/` non sincronizzato**: il registro stampa `isola_strumento_memoria_visiva v0.1.0` mentre il codice è `0.3.0`; i download servono i byte vecchi | `tools/registro.py` legge `public/files/`, l'indice sorgenti legge `isola/` | **media** (preview incoerente) |
+| C5 | **4 criticità aperte dichiarate nella ROADMAP** e non risolte: C1 gate di presenza senza via di ritorno, C2 gate non uniforme Qt/Ponte OWUI, A1 posizione iniziale di Isola, C3 risposta a episodio in attesa | `docs/ROADMAP_ISOLA.md` §8 | **alta** (bloccanti dichiarati) |
+| C6 | **Nessuna prova con LM Studio o sul PC** su nessuno dei cambi di questa serie | ROADMAP §1-§3: tutte le voci restano in «Da verificare sul PC» | **da dichiarare sempre** |
+
+### 2.3 Stato dei test (distinzione esplicita)
+
+**Automatici (eseguiti qui, stub):**
+
+| gruppo | esito |
+|---|---|
+| `tools/test_ricordi.py` · `tools/test_diag.py` | **79/0 · 37/0** |
+| `tools/test_pannelli.py` | **833 OK, 13 FAIL — identici al repository di partenza** |
+| `tools/test_fumetti` · `test_memvisiva` · `test_p5` · `test_problemi` · `test_separazione` | falli su **stringhe di versione** (6) + **2 comportamentali** (`test_problemi 3a/3b` sull'avvio in chat, `test_p5 T4c`) |
+| `tools/test_afk` · `test_condivisa` · `test_h24` · `test_p6` | **crash**: `richiedi_iniziativa()` non esiste più in `CicloPonte` |
+| `tests/test_isola_validazione_piano.py` (repo) | **11 eseguiti, 1 fallito** (C3) |
+
+**Prove reali con LM Studio / finestra / PC di Emi: NON ESEGUITE in questa sessione**
+(e la ROADMAP le dichiara tutte ancora aperte). **Non dichiaro quindi verificato
+nessun comportamento reale** dei cambi importati.
+
+---
+
+## 3. Raccomandazioni (nessuna eseguita in questo giro)
+
+1. **Riallineare le 7 suite** ai nuovi API: versioni (controllore `1.5.0`, shell `2.3.0`, azioni `0.12.0`, finestra `1.0.0`, posizioni `0.5.0`, pianificatore `0.15.0`), porta H24 nel Controllore (`_avvia_turno_iniziativa`/`decidi_iniziativa_autonoma`), doppia risposta. È il lavoro che rende di nuovo verde la verifica automatica.
+2. **Aggiornare il changelog della shell** (C1): le voci `1.5.0`/`1.5.1` vanno riscritte o spostate in archivio, perché descrivono funzioni rimosse.
+3. **Sincronizzare `public/files/`** con `isola/` (C4) — attenzione: una copia indiscriminata creerebbe `public/files/isola_finestra_qt.py`, che `test_pannelli:4225` pretende **assente**; serve una sincronizzazione mirata.
+4. **Chiudere il test fallito** del modulo di validazione (C3): decidere se `MAX_CONDIZIONI` debba essere 3 (codice) o 2 (test).
+5. **Riprendere le 4 criticità della ROADMAP** (C5), in particolare il gate di presenza senza via di ritorno, che blocca la comunicazione quando le stanze differiscono.
+
+---
+
+## 4. Stato
+
+**Controllo completato: nessun nuovo commit upstream; import fedele al 100% sui 22
+moduli; analisi delle modifiche fatta sul codice e sulla ROADMAP; miei due rilievi
+su movimento/rumore risolti; miei interventi sopravvissuti senza conflitti.
+Nessun sorgente modificato in questo giro.**
+
+**Limiti:** valutazione basata su lettura statica, `git log` e test con stub;
+**nessuna prova con LM Studio, finestra reale o PC di Emi** — quindi nessun
+comportamento dei cambi importati è dichiarato verificato in esecuzione.
+
+---
+
+# COMPATIBILITÀ GEMMA 4 / LM STUDIO (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della diagnosi di
+> regressione degli strumenti dopo le modifiche al Controllore. Testo invariato.
+
+# VERIFICA — Diagnosi tool calling: «Isola, vai in Cucina a fare un giro»
+
+**Data:** 18-12-2026 · **sola analisi: nessun file sorgente modificato · nessuna chiamata a Gemma · nessun test runtime con LM Studio.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. Perimetro
+
+Codice aggiornato (`isola_conversazione.py v0.6.2`, `isola_customtkinter.pyw v2.3.0`).
+Verifiche: **statiche** (lettura di ogni passaggio della catena) + **dinamiche su
+oggetti finti** (payload ricostruito davvero, con `Conversazione` reale e un LLM
+finto). **Nessuna prova su LM Studio reale**: ciò che richiede il PC è segnalato
+come tale in sez. 4.
+
+---
+
+## 1. La catena, punto per punto
+
+| tappa | dove | esito |
+|---|---|---|
+| **① Registrazione** | `isola_customtkinter.pyw:1434-1478` → `conversazione.registra_strumento("avvia_azione_fisica", …, controllore.avvia_azione_fisica)` | **OK** — non dentro un `try` (il `try` di `:1326` chiude a `:1354`); `self.strumenti` **non viene mai riassegnato** → nessuna sovrascritta/filtro a valle |
+| **Schema JSON** | `isola_conversazione.registra_strumento()` costruisce `{"type":"function","function":{name, description, parameters:{type:"object", properties:…}}}` | **OK, formato OpenAI tools** · nota: **nessun array `required`** (valido ma permissivo: `obiettivo`/`passi` non obbligatori per il modello) |
+| **② System prompt condizionale** | `isola_conversazione.py:316` `if "avvia_azione_fisica" in self.strumenti:` → blocco *«[Decisione ed esecuzione delle azioni fisiche]… non sostituire la chiamata con una descrizione narrativa»` | **OK — verificato dinamicamente nel payload ricostruito** |
+| **③ Payload** | `rispondi()` righe 653-678 | **OK — vedi sez. 2** |
+| **Filtro `strumenti_consentiti`** | usato **solo** in 4 turni interni (`decidi_prossima_fase` `:1568`, `decidi_iniziativa_autonoma` `:1968`, `decidi_reazione_percezione` `:2115`, `decidi_ripresa_attivita` `:2693`) | **OK** — la chat normale passa `None` → **il tool non viene filtrato** |
+| **④ LM Studio / Gemma4** | endpoint `http://localhost:1234/v1`, modello `gemma4-12b-qat-uncensored-hauhaucs-balanced`, `stream=False` con tools → percorso `_post_json` | **non verificabile qui** (sez. 4) |
+| **⑤ Risposta** | `isola_llm._post_json():398` `tool_calls: messaggio.get("tool_calls") or None` | **parziale** — vedi sez. 3, rischio R2 |
+| **⑥ Dispatch + audit** | `esegui_strumento()` `:491` → `MISSING`/`SUCCESS`/`ERROR` sempre registrati in `_registra_audit()` `:534` | **OK** — nessun errore silenzioso; ma **l'audit registra solo ciò che arriva**: nessuna riga = nessuna tool_call |
+| **⑦ Handler** | `controllore.avvia_azione_fisica` (`isola_controllore.py:3240`) — valida il piano e consegna al motore | **OK** (non raggiunto nel caso segnalato) |
+
+---
+
+## 2. Payload ricostruito (dinamico, `Conversazione` reale + LLM finto)
+
+Turno: *«Isola, vai in Cucina a fare un giro. Quando sei arrivata, guardati un po' intorno.»*
+(LLM finto che risponde in narrazione **senza** `tool_calls`, cioè il caso segnalato):
+
+```
+turno eseguito: True | motivo: "" | chiamate LLM: 1
+tools:            ['avvia_azione_fisica']          ← il tool È nel payload
+stream:           False                            ← corretto: con tools si risponde senza streaming
+tool_choice:      ASSENTE in tutto il codice       ← default del server = "auto"
+parametri:        model=gemma4-12b-qat-uncensored-hauhaucs-balanced
+                  temperature=0.8  top_k=40  top_p=0.92  min_p=0.08  max_tokens=1024
+system prompt:    blocco condizionale presente ✓ («avvia_azione_fisica», «non sostituire la chiamata»)
+messaggi:         [('system', 1077)]               (storia vuota nel finto)
+audit:            NON creato                       ← nessuna tool_call: nessuna riga
+risposta:         salvata in memoria (narrativa)
+```
+
+**Il payload è corretto e completo.** Nota critica: **questo test riproduce esattamente
+il sintomo** — turno concluso, risposta narrativa salvata, **nessun audit, nessun TAB**.
+
+---
+
+## 3. Punti di rottura, in ordine di probabilità
+
+| # | punto | perché è credibile | prova necessaria |
+|---|---|---|---|
+| **R1** | **Il modello non produce `tool_calls`** (scelta `tool_choice` assente → server in modalità *auto*; oppure il server **non espone `tools`** per quel modello, cosa che LM Studio fa **senza errore**) | coerente con: narrativa, audit vuoto, TAB spento, corpo fermo | **PC**: una risposta grezza (`/v1/chat/completions` con `tools`) + stato del server |
+| **R2** | **`tool_calls` in posizione non letta**: `_post_json` legge **solo** `choices[0].message.tool_calls` (`isola_llm.py:398`). Se il server li mette in `choices[0].tool_calls` (formato usato da alcuni server compatibili) → `None` → il ciclo lo tratta come risposta narrativa finale | silenzioso, stesso identico sintomo | **PC**: ispezionare il JSON grezzo della risposta |
+| **R3** | **Argomenti troncati**: `max_tokens=1024` con `passi` lunghi (fino a 24) → `arguments` non validi → `json.loads` fallisce → `argomenti = {}` → handler rifiuta | in questo caso l'audit **avrebbe** una riga `ERROR` | **PC**: righe di audit con esito ERROR |
+| **R4** | **Limite giri**: dopo `MAX_GIRI_STRUMENTI = 4` il turno **rimuove** `tools` (`:736`) e costringe una risposta narrativa | solo se ci sono state chiamate prima | conteggio `out["strumenti"]` |
+
+**Percorsi che terminano SENZA passare da `esegui_strumento()` (tutti intenzionali):**
+1. `if not richieste: contenuto = …; break` (`:701`) — il modello risponde in narrazione → **è il caso segnalato**;
+2. `giri_strumenti >= 4` → `payload.pop("tools")` (`:736`);
+3. `esito` falsy → `out["motivo"] = "nessuna risposta dal modello"`;
+4. `strumenti_consentiti` che esclude il tool (solo turni interni).
+
+**Collegamento nome → handler:** `registra_strumento` usa lo stesso `nome` per la
+chiave e per `function.name` → nessuna possibilità di disallineamento. **Errori di
+dispatch registrati**: `MISSING` (strumento non registrato), `ERROR` (eccezione),
+`SUCCESS` — sempre, con argomenti sanificati, in append, mai bloccanti.
+
+---
+
+## 4. Esito delle verifiche obbligatorie
+
+| verifica | esito | tipo |
+|---|---|---|
+| `avvia_azione_fisica` registrato all'avvio | **OK** (`shell:1434`, fuori da `try`, `self.strumenti` mai riscritto) | statico |
+| schema JSON valido e compatibile OpenAI | **OK** (`type:function` + `function{name,description,parameters}`; **mancano `required`**) | statico + dinamico |
+| registro non sovrascritto/filtrato | **OK** (unico filtro `strumenti_consentiti`, non usato in chat) | statico + dinamico |
+| payload ricostruito, `tools` contiene il tool | **OK** (`['avvia_azione_fisica']`) | **dinamico** |
+| parametri, opzioni, `stream` | **OK** (`stream=False`, `temperature .8`, `top_k 40`, `top_p .92`, `min_p .08`, `max_tokens 1024`) | **dinamico** |
+| assenza di `tool_choice` | **confermata assente in tutto il codice** → default server (*auto*): il modello **può** rifiutarsi di chiamare | statico |
+| system prompt condizionale incluso | **OK** (blocco presente nel payload) | **dinamico** |
+| compatibilità formato LM Studio / limiti del modello | **NON VERIFICABILE QUI** — richiede il PC (esposizione `tools`, eventuale settaggio che li disabilita, `max_tokens` sufficiente) | **da PC** |
+| `tool_calls` conservato integralmente (id, nome, argomenti) | **OK solo se** il server lo mette in `choices[0].message.tool_calls`; il parser **non** legge `choices[0].tool_calls` (R2) | statico + **da PC** |
+| parser su risposte malformate | **OK sugli argomenti** (`json.loads` → `{}` + audit `ERROR`); **NON robusto** su posizioni alternative del campo (R2) | statico |
+| ciclo può terminare narrativamente senza strumenti | **SÌ, 4 percorsi** (sez. 3) — è ciò che è successo | statico + **dinamico** |
+| nome→handler e errori di dispatch | **OK** (`MISSING`/`ERROR`/`SUCCESS`, mai eccezioni fuori) | statico |
+
+---
+
+## 5. Vincoli architetturali rispettati
+
+Nessun file modificato in questa fase · nessun secondo sistema decisionale ·
+nessuna chiamata LLM aggiunta (il test usa un LLM **finto**) · nessuna azione forzata ·
+Pianificatore, movimento, Controllore, memoria **intatti**.
+
+## 6. Limiti
+
+1. **Nessuna prova con LM Studio reale**: R1, R2 e R3 **non sono confermati né
+   esclusi** — sono ipotesi ordinate per probabilità, ognuna con la prova che la
+   discrimina sul PC.
+2. Il payload è stato ricostruito con **storia vuota** (cronologia finta) e con lo
+   **schema del solo tool** (non tutti i 24): la forma è identica, ma non è il
+   turno reale.
+3. Non ho potuto ispezionare `isola_tool_audit.jsonl` della sessione reale (non
+   presente in questo ambiente): la diagnosi su «audit vuoto» si fonda sul meccanismo
+   del codice, non sul file della prova di Emi.
+4. `required` assente nello schema: non è un guasto, ma riduce la pressione sul
+   modello per produrre `obiettivo`/`passi`.
+
+---
+
+## 7. Stato della diagnosi
+
+**Diagnosi completata: la catena è integra fino al payload (verificato in
+dinamica); la rottura è a valle — nella risposta del modello o nel suo parsing
+(R1/R2/R3). Nessun file sorgente modificato, nessuna chiamata a Gemma.**
+
+**Non eseguito e quindi non dichiarato verificato:** qualsiasi prova su LM Studio
+o sul PC di Emi.
+
+---
+
+## 8. Proposta di riparazione — **NON APPLICATA** (solo proposta)
+
+Ordine deliberato: **prima si misura, poi si tocca il codice.** Ogni passo
+dichiara file, motivo, rischio e cosa NON fa.
+
+### Fase A — Diagnosi sul PC (prima di qualsiasi modifica, nessun codice)
+
+| # | prova | cosa risponde |
+|---|---|---|
+| A1 | **JSON grezzo** della risposta a quel messaggio (POST `/v1/chat/completions` con `tools`, log del body) | se `tool_calls` **c'è** ma in `choices[0].tool_calls` → **R2**; se **non c'è** → **R1** |
+| A2 | `GET /v1/models` + impostazioni del server/modello (voce *Tools* di LM Studio, flag del modello GGUF) | se i tool non sono esposti → **R1 lato server**, nessuna modifica di codice può risolverlo |
+| A3 | `isola_tool_audit.jsonl` della sessione reale | **riga assente** → R1/R2 (nessuna chiamata è arrivata) · **riga `ERROR`** → R3 (argomenti troncati) |
+| A4 | `max_tokens` effettivi della risposta (`finish_reason`) | `length` → R3 confermato |
+
+**Perché prima:** R1, R2 e R3 hanno la **stessa firma osservata** (narrativa, audit
+vuoto, TAB spento) e rimedi diversi. Senza A1-A3 si rischia di curare il sintomo.
+
+### Fase B — Correzioni di codice (solo dopo A, una alla volta)
+
+| passo | file:funzione | cosa | rischio | NON fa |
+|---|---|---|---|---|
+| **B1** (se R2) | `isola_llm.py` → `_post_json()` `:398` | leggere `tool_calls` da **entrambe** le posizioni: `messaggio.get("tool_calls") or scelta.get("tool_calls") or None` | **basso**, additivo e retrocompatibile | non cambia priorità, worker, streaming, contratto di ritorno |
+| **B2** (se R3) | `isola_conversazione.py` → `rispondi()` `:670` | quando `usa_strumenti` è vero, `max_tokens` dedicato (es. 2048) invece di `MAX_TOKENS=1024` | **basso**, tocca solo i turni **con** tool (i turni normali restano in streaming, identici) | non aggiunge chiamate, non tocca i prompt |
+| **B3** (se R1, **solo dopo A2**) | **nessun codice**: impostazione server/modello sul PC | abilitare l'esposizione dei tool per `gemma4-12b-qat-…` | — | — |
+| **B4** (opzionale, diagnosi) | `isola_conversazione.py` → `_registra_audit()` | una riga `NOCALL` quando il payload conteneva `tools` e nessuna `tool_calls` è arrivata | basso, **solo osservazione**: non esegue nulla | non esegue, non forza, non riprova |
+
+**Se A1 mostra che il modello non produce mai `tool_calls`** (R1 puro), l'unica
+leva accettabile è **B3** (impostazioni) oppure una **revisione del blocco
+condizionale del system prompt** (`isola_conversazione.py:316`) — quest'ultima va
+**approvata esplicitamente**, perché tocca il comportamento conversazionale.
+
+### Fase C — Verifiche
+
+1. **Automatiche (nuove, in `tools/`)**: `_post_json` con `tool_calls` in
+   **entrambe** le posizioni (finto server) · payload con `tools` → `max_tokens`
+   dedicato · turno senza `tool_calls` → narrativa invariata · audit `NOCALL`
+   (se B4 approvato) · regressione completa (`test_pannelli` 833/13 invariato).
+2. **PC (dichiarare esplicitamente):** stesso messaggio due volte → (i) body grezzo,
+   (ii) TAB AZIONE che si attiva, (iii) righe in `isola_tool_audit.jsonl`
+   (`avvia_azione_fisica`, esito), (iv) **un solo** spostamento e posizione
+   aggiornata una volta, (v) **caso di rifiuto**: se Isola rifiuta, **nessuna**
+   azione deve partire (B1-B4 non devono mai forzarla).
+
+### Cosa NON fare (vincoli)
+
+- ❌ `tool_choice: "required"` o chiamata forzata a `avvia_azione_fisica`:
+  **forzerebbe l'esecuzione di azioni che Isola ha deciso di rifiutare**.
+- ❌ un fallback che «esegue comunque» quando il modello non chiama: romperebbe
+  *Isola è l'unica decisore*.
+- ❌ una seconda chiamata a Gemma per chiedere «perché non hai chiamato il tool»:
+  vieta l'aggiunta di chiamate LLM.
+- ❌ modificare `plan_action`, la logica di movimento, la memoria o gli audit
+  esistenti; riscrivere `isola_tool_audit.jsonl`.
+- ❌ toccare i prompt della conversazione senza approvazione esplicita.
+
+### Decisioni aperte (servono a Emi)
+
+1. **A2**: se il server non espone i tool, la riparazione è un'impostazione, non
+   del codice — serve conferma di chi accende LM Studio.
+2. **B4**: aggiungere o meno la riga `NOCALL` in audit (è diagnostica, non
+   funzione).
+3. **Revisione del blocco condizionale** (solo se R1 puro): approvazione esplicita.
+4. **`required` nello schema** di `avvia_azione_fisica`: valutare se aggiungere
+   `["obiettivo"]` (aumenta la pressione sul modello a produrre argomenti validi;
+   non costringe a eseguire).
+
+**Stato: nessuna fase applicata.** In attesa di A1-A3 (o del via per B1/B2).
+
+---
+
+## 9. Approfondimento: compatibilità Gemma 4 / LM Studio 0.4.28 Build 2
+
+**Dati reali forniti:** modello `gemma4-12b-qat-uncensored-hauhaucs-balanced` ·
+architettura `gemma4` · stato `loaded` · **API nativa LM Studio:
+`capabilities: {tool_use}`**.
+
+**Metodo:** lettura del codice (`isola_llm.py`, `isola_conversazione.py`) e della
+documentazione tecnica del repo (`ROADMAP_ISOLA.md`, archivio `VERIFICA`,
+`ANALISI_riutilizzo_cervello.txt`). **Nessuna modifica** a codice, prompt,
+template o impostazioni; nessuna proposta di chiamata forzata.
+
+### 9.1 FATTI (dimostrati dal codice o dai dati forniti)
+
+| # | fatto | evidenza |
+|---|---|---|
+| **F1** | **Il parser non conosce il formato nativo Gemma**: legge esclusivamente la forma OpenAI — `choices[0].finish_reason` e `choices[0].message.{content, reasoning_content, tool_calls, role}` | `isola_llm.py:381-401` |
+| **F2** | **`tool_calls` viene conservato per intero** (id, nome funzione, argomenti come stringa): l'oggetto passa **in blocco**, non è ricostruito | `isola_llm.py:398` `messaggio.get("tool_calls") or None` |
+| **F3** | **Il repo non contiene alcun template** (`chat_template`, `jinja`, `tool_use`, `capabilities`: **0 occorrenze** in `isola/` e `docs/`) → il template è di LM Studio/GGUF, **non ispezionabile da qui** | grep su tutto il repository |
+| **F4** | **`tool_choice` è assente in tutto il codice** → la chiamata usa il default del server (modalità *auto*) | grep `tool_choice` → 0 |
+| **F5** | **La dichiarazione `capabilities: {tool_use}` è del SERVER**, non del codice: LM Studio dichiara che il modello supporta l'uso degli strumenti | dato fornito |
+| **F6** | **Il conteggio documentato (24) non corrisponde al registro effettivo** | vedi 9.4 |
+| **F7** | **La documentazione tecnica non contiene alcuna affermazione di compatibilità** su LM Studio/Gemma: ogni voce è in «Da verificare sul PC» | `ROADMAP_ISOLA.md:15, 47, 222` |
+
+### 9.2 IPOTESI (non dimostrate, ordinare per probabilità)
+
+| # | ipotesi | perché è compatibile con i sintomi | la discrimina |
+|---|---|---|---|
+| **H1** | LM Studio 0.4.28 restituisce `tool_calls` in una posizione che il parser non legge (es. `choices[0].tool_calls` invece di `choices[0].message.tool_calls`) | il campo viene **perso silenziosamente** → il ciclo vede una risposta narrativa finale: audit vuoto, TAB spento | **P1** |
+| **H2** | Il template Gemma 4 produce una chiamata che LM Studio **non riesce a mappare** in `tool_calls` (marcatore non riconosciuto) → la risposta torna come **testo** con `finish_reason=stop` | stessi sintomi; `capabilities:{tool_use}` dichiara la *capacità*, non la correttezza del template per ogni richiesta | **P2** |
+| **H3** | Il modello, in modalità *auto*, **sceglie di non chiamare** lo strumento (o la chiamata viene troncata da `max_tokens=1024`) | narrativa + audit vuoto; in alternativa audit con riga `ERROR` | **P3** |
+
+### 9.3 `_post_json()`: cosa può PERDERE della risposta originale
+
+**Conservato:** `finish_reason`, `message.content`, `message.reasoning_content`,
+`message.tool_calls` (oggetti interi), `message.role`, con `fix_mojibake` applicato.
+
+**Perso (mai propagato a valle):**
+
+| dato | impatto |
+|---|---|
+| `choices[0].tool_calls` (**posizione alternativa**) | **CRITICO** — è H1: senza quel campo il ciclo finisce in narrativa |
+| `usage` (token), `id`, `model`, `created`, `system_fingerprint` | nessuno li usa nel repo |
+| `choices[0].logprobs`, `message.refusal`, `message.annotations` | nessuno li usa |
+| `message.content` che **non** è `str` né lista di blocchi `type:"text"` | **`_coerce` restituisce `""`** → contenuto silenziosamente vuoto (es. dict, o parti non-testuali) |
+| parti di `content` con `type != "text"` | scartate da `_coerce` |
+
+→ **Risposta: SÌ, può perdere informazioni.** Per il tool-calling l'unica perdita
+che conta è la posizione alternativa (H1); le altre sono campi non utilizzati.
+
+### 9.4 Il conteggio degli strumenti: **24 documentato ≠ 29 effettivi**
+
+| sorgente | conteggio |
+|---|---|
+| `docs/VERIFICA_archivio.md:192` — *«4.2 Registrazione nella shell: 24 tool»* (report del **09-12-2026**) | **24** |
+| **Registro effettivo attuale** (conteggio statico dei siti di registrazione della shell) | **29** |
+
+Scomposizione attuale: `_strumenti_mc` **11** + `_strumenti_vw` **7** +
+`_elenco` **3** + 8 chiamate dirette (`ricordi`, `ricordi_webui`,
+`avvia_azione_fisica`, `gestisci_chiarimento_attivita`, `decidi_prossima_fase`,
+`decidi_iniziativa_autonoma`, `decidi_ripresa_attivita`,
+`decidi_reazione_percezione`) = **29** (nessun doppione).
+
+**Delta = 6 strumenti decisionali** introdotti dopo il 09-12; la cifra «24» del
+documento storico **non descrive più il registro corrente**. Per riconciliare
+esattamente servirebbe lo snapshot del 09-12 (non presente nel repo): è probabile
+che un nome sia stato rimosso/ridenominato nel frattempo, oppure che il conteggio
+di allora contenesse un falso positivo — la stessa sezione dell'archivio infatti
+elenca tre falsi positivi già noti.
+**Nessun test dipende da 24** (verificato: nessun `== 24` in `tools/`), quindi
+non è una rottura: è un **documento da aggiornare**.
+
+### 9.5 Verifiche che richiedono il PC (nessuna eseguita)
+
+| # | verifica | cosa risponde |
+|---|---|---|
+| **P1** | JSON **grezzo** di una risposta a messaggio con `tools` (log del body di LM Studio) | `tool_calls` in `message` → H1 **esclusa**; in `choices[0]` → H1 **confermata** (corrisponde a B1) |
+| **P2** | Log/errore di LM Studio durante la chiamata + prova con `tools` disabilitati/riabilitati | se la stessa richiesta con `tool_use` dichiarato produce testo → H2 |
+| **P3** | `finish_reason` della risposta + righe di `isola_tool_audit.jsonl` | `length` o `ERROR` → H3 (corrisponde a B2); righe **assenti** → H1/H2 |
+| **P4** | `GET /v1/models` e impostazioni del modello in LM Studio 0.4.28 Build 2 | conferma che `capabilities:{tool_use}` sia attivo per **quel** modello e che nessuna impostazione disattivi i tool |
+
+**Distinzione:** F1-F7 sono **fatti** (codice/dati forniti); H1-H3 sono
+**ipotesi**; P1-P4 sono **verifiche non eseguite**. **Nessun comportamento di
+Gemma 4 con LM Studio è dichiarato verificato in questa sessione.**
+
+### 9.6 Impatto sulle fasi precedenti
+
+- **A1** (JSON grezzo) = **P1** → resta il passo decisivo prima di qualsiasi modifica.
+- **B1** (leggere `tool_calls` in entrambe le posizioni) resta la correzione
+  difensiva più economica per H1: **additiva, retrocompatibile, non forza nulla**.
+- **B2** (`max_tokens` dedicato con i tool) copre la parte «troncamento» di H3.
+- Nessuna proposta cambia: **nessuna chiamata forzata, nessun secondo sistema
+  decisionale, nessuna chiamata LLM aggiunta.**
+
+---
+
+# DIAGNOSI REGRESSIONE STRUMENTI (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'esecuzione dei
+> test T2-T5/C1/C2 e del confronto con il commit precedente. Testo invariato.
+
+# VERIFICA — Regressione degli strumenti dopo le modifiche al Controllore
+
+**Data:** 18-12-2026 · **sola diagnosi: nessun codice, prompt, schema o configurazione modificato · nessun tool_choice forzato · nessuna chiamata LLM aggiunta.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. Confronto versioni (Git)
+
+| riferimento | valore |
+|---|---|
+| **prima** | `be2434b` *«Portare la decisione delle azioni nel turno di Isola (#6)»* — è il commit che introduce `_azione_chat_abilitata`/`_richiesta_corrente` |
+| **dopo (corrente)** | `248b2d3` *«Correggi escaping delle istruzioni sulle azioni fisiche»* (= HEAD, identico a `isola/`) |
+| metodo | `git show be2434b:isola_controllore.py` / `:isola_conversazione.py` confrontati con i file attuali, più `git log -S` su ogni simbolo |
+
+**Commit intermedi rilevanti:** `f5e0dae` (chiarimenti progressivi nel turno) ·
+`07f0e2a` (**+`strumenti_consentiti`**) · `4dc800f` (**+blocco di system prompt
+sulle azioni fisiche**) · `6b9f248` (contesto completo nei turni interni) ·
+`2aa1986` (+370 righe: iniziativa H24 e reazioni sensoriali nel turno) ·
+`c849c41` (+295: decisioni progressive nel turno) · `571c00d`, `131e81c`
+(gate fra decisioni progressive e chat) · `087c7b8`, `6fbd11f` (**serializzazione
+Ponte/turni interni**) · `7bf7ec2`, `4e78966`, `3cf7651` (riprresa AFK).
+
+**Contatori prima/dopo (isola_controllore.py / isola_conversazione.py):**
+
+| simbolo | prima | dopo |
+|---|---|---|
+| `_azione_chat_abilitata` | 3 | 4 |
+| `_richiesta_corrente` | 3 | 4 |
+| `contesto_operativo` | 5 | 6 |
+| `_voce_isola` (chiamate) | 15 | 9 |
+| `threading.Thread` | 8 | **11** |
+| `_mx_avanzamento` | 15 | 17 |
+| `strumenti_consentiti` (conv.) | **0** | **4** |
+| `Decisione ed esecuzione` (conv.) | **0** | **1** |
+| `contesto_decisione` (conv.) | 3 | 4 |
+| `usa_strumenti`, `MAX_GIRI_STRUMENTI`, `payload.pop`, `tool_calls` | 3/3/1/3 | **3/3/1/3 — invariati** |
+
+---
+
+## 1. Ordine effettivo delle chiamate (ricostruito)
+
+```
+finestra Qt  _invia()
+  └─ Controllore.invia_in_thread()                      isola_controllore.py:3811
+       └─ _inoltra(testo)                               :3670
+            ├─ gate/annullamento/episodio (nessun lock intorno a _chat)
+            ├─ self._richiesta_corrente = testo         :3759
+            ├─ costruzione contesto_operativo[]         :3761-3797
+            ├─ self._azione_chat_abilitata = True       :3799
+            ├─ self._chat(...)                          :3802 / :3805   ← UNA USCITA
+            │    └─ Conversazione.rispondi()            :3580
+            │         ├─ strumenti = _elenco_strumenti()  (29 registrati, NESSUN filtro)
+            │         ├─ payload["tools"], stream=False
+            │         ├─ ciclo: llm.esegui(PRIORITA_CHAT) → _post_json → tool_calls
+            │         │        → esegui_strumento() → handler → isola_tool_audit.jsonl
+            │         └─ nessuna tool_calls → contenuto narrativo → break
+            └─ finally: _azione_chat_abilitata=False; _richiesta_corrente=""  :3807-3808
+
+handler fisici: avvia_azione_fisica → gate a :3258   |   gestisci_chiarimento_attivita → gate a :3354
+```
+
+**Verificato:** le **due sole** chiamate `self._chat()` di tutto il modulo stanno
+**dopo** il set del flag (`3802, 3805 > 3799`) → nella risposta ordinaria a Emi
+il flag è **True**.
+
+---
+
+## 2. Regressioni DIMOSTRATE (dal codice del repo)
+
+| # | regressione | prova |
+|---|---|---|
+| **D1** | **Durante le narrazioni interne `_voce_isola()` il flag è `False`, ma il payload contiene comunque `avvia_azione_fisica`**: se il modello lo chiama lì, il handler lo **rifiuta** («disponibile solo durante una richiesta chat di Emi») e il modello continua **narrando** | `_voce_isola` (`:3599`) chiama `rispondi(..., solo_isola=True)` **senza** `strumenti_consentiti` → tutti i29 tool; gate a `:3258` con `getattr(..., False)`. Siti: `EPISODE_COMPLETED:1756`, `WAITING_EMI:1774`, `STEP_COMPLETED:1785`, saluto `:2857` |
+| **D2** | **Filtraggio incoerente**: i turni interni hanno **1 solo** tool, le narrazioni interne **tutti i29** pur avendo lo stesso flag=False | `strumenti_consentiti` solo a `:1568, :1968, :2115, :2693`; `_voce_isola` non lo passa |
+| **D3** | **System prompt cambiato dopo `be2434b`**: + blocco *«[Decisione ed esecuzione delle azioni fisiche]… non sostituire la chiamata con una descrizione narrativa»* (`4dc800f`) e + blocchi `contesto_operativo` («ATTIVITÀ FISICA IN CORSO…», «CHIARIMENTO…», «attività condivisa…») → il contesto visto dal modello non è più quello di prima | `git diff be2434b → HEAD` su `isola_conversazione.py` e `isola_controllore.py:3761-3797` |
+| **D4** | **`_richiesta_corrente` è un campo singolo sovrascrivibile** (nessun lock): due turni concorrenti (interno + chat) si sovrappongono e il gate può leggere la richiesta di un altro turno | `:3759` set, `:3807` clear, nessuna sezione critica |
+| **D5** | **+3 thread** (`8 → 11`) e 4 nuovi turni interni a **priorità chat** (`2aa1986`, `c849c41`, `087c7b8`, `6fbd11f`): non cancellano la chat (si annullano solo le priorità > CHAT) ma **possono ritardarla in coda** | `threading.Thread` 8→11; `esegui()` annulla solo `priorita > PRIORITA_CHAT` |
+
+**Nota:** D1-D2 spiegano «chiamate narrate ma non eseguite» **per le azioni
+fisiche**. Per **`save_visual_note`** il gate non c'è (il suo handler non legge
+`_azione_chat_abilitata`) → la causa di quel tool resta **fuori** da D1/D2: vedi §4.
+
+---
+
+## 3. Possibili, ma NON dimostrati
+
+| # | ipotesi | perché non è dimostrata qui |
+|---|---|---|
+| **P1** | Il modello **non produce `tool_calls`** (o li produce in una posizione non letta da `_post_json:398`) | serve il JSON grezzo della risposta (PC) |
+| **P2** | Il **system prompt cambiato (D3)** ha alterato il comportamento del modello, spingendolo a narrare | serve un A/B con lo stesso messaggio (PC) |
+| **P3** | I **nuovi thread/turni** (D5) ritardano o interrompono un turno chat in coda | serve il log della coda (PC) |
+| **P4** | `max_tokens=1024` **tronca** gli argomenti della chiamata → `json.loads` fallisce → `argomenti={}` → rifiuto | serve `finish_reason` + righe `ERROR` in audit (PC) |
+| **P5** | Il turno di `_voce_isola` in cui il tool viene rifiutato si verifica davvero in esecuzione | serve una prova con LM Studio |
+
+---
+
+## 4. Problemi ESCLUSI
+
+| # | escluso | prova |
+|---|---|---|
+| **E1** | strumento non registrato / schema invalido | payload dinamico: `tools = [avvia_azione_fisica, …]` · 29 registrazioni contate |
+| **E2** | `strumenti_consentiti` che toglie i tool dalla chat ordinaria | `_chat()` **non lo passa**; i 4 filtri stanno solo in turni interni (`:1568, :1968, :2115, :2693`) |
+| **E3** | flag `False` nella risposta ordinaria a Emi | entrambe le `self._chat()` di `_inoltra` sono **dopo** il set (`3802/3805 > 3799`) |
+| **E4** | `_post_json` perde `tool_calls` nel formato standard | `:398` passa l'oggetto **intero** (id, nome, argomenti) |
+| **E5** | `save_visual_note` bloccata dal flag | il suo handler è nel modulo del tool: **non legge** `_azione_chat_abilitata` |
+| **E6** | flag/lock non rilasciati | `try/finally` a `:3807-3808` |
+| **E7** | annullamento reciproco fra chat e turni interni | `esegui()` annulla solo `priorita > PRIORITA_CHAT`; i turni interni sono a priorità chat → **si accodano, non si annullano** |
+| **E8** | il ciclo dei tool strutturalmente cambiato | `usa_strumenti`, `MAX_GIRI_STRUMENTI`, `payload.pop`, `tool_calls`: conteggi **identici** prima/dopo |
+
+---
+
+## 5. Test minimi necessari per confermare la causa
+
+| # | test | dove | discrimina |
+|---|---|---|---|
+| **T1** | JSON **grezzo** della risposta al messaggio «Isola, vai in Cucina…» | **PC** | `tool_calls` assente → **P1**; in `choices[0].tool_calls` → P1 (posizione) |
+| **T2** | handler `avvia_azione_fisica` con `_azione_chat_abilitata=False` → atteso `{"avviata": false, "motivo": "…solo durante una richiesta chat…"}`; con `True` → prosegue nella validazione | unit, eseguibile **ora** | **conferma D1** |
+| **T3** | `_inoltra` imposta e azzera il flag attorno a **entrambe** le `_chat` | unit, ora | integrità di E3 |
+| **T4** | payload di un turno chat → contiene **tutti e 29** gli strumenti | unit, ora (già fatto in parte) | conferma E1/E2 |
+| **T5** | turno `_voce_isola` con il flag False + tool fisico nel payload → il handler rifiuta | unit, ora | **conferma D1/D2** |
+| **T6** | `isola_tool_audit.jsonl` della sessione reale: righe per `avvia_azione_fisica` e `save_visual_note` | **PC** | assente → P1 · `ERROR` → P4 |
+
+---
+
+## 6. Proposta (solo perché esiste una causa plausibile documentata)
+
+**Causa plausibile per le azioni fisiche:** D1 + D2 (il tool viene **offerto** in
+turni dove il gate lo **rifiuta**) affiancata da D3 (prompt cambiato).
+**Causa plausibile per `save_visual_note`:** resta P1/P2 (modello o parser), non
+toccata da D1-D5.
+
+Soluzione proposta, **in ordine, da approvare prima di applicarla**:
+
+1. **Allineare l'offerta allo stato del flag** (1 riga per chiamata): nei turni
+   con flag `False` (`_voce_isola`) passare `strumenti_consentiti` **senza** i
+   tool fisici — così il modello non riceve più uno strumento che verrà rifiutato.
+   Alternativa equivalente: nei due gate restituire un motivo **leggibile dal
+   modello** (oggi è una frase chiusa) e registrarlo in audit.
+2. Per P1/P2: procedere con **B1** (leggere `tool_calls` in entrambe le
+   posizioni) e **B2** (`max_tokens` dedicato con i tool) della sez. 8 precedente.
+3. Per P4: verificare `finish_reason` e le righe `ERROR` dell'audit.
+
+**Non proposto:** `tool_choice` forzato, un secondo decisore, chiamate LLM
+aggiuntive, modifiche a `plan_action`, al movore del movimento o alla memoria.
+
+---
+
+## 7. Limiti
+
+1. Diagnosi **statica + confronto Git + payload dinamico**: **nessuna** prova con
+   LM Studio, finestra o PC di Emi → P1-P5 restano aperti.
+2. Il confronto usa `be2434b` come «prima»: se le modifiche al Controllore che
+   intendi sono **precedenti** a quel commit, i commit da riesaminare sono
+   `2aa1986`, `c849c41`, `f5e0dae` (tutti elencati in sez. 0).
+3. Nessun file sorgente, prompt, schema o configurazione modificato in questa fase.
+
+---
+
+## 8. Stato
+
+**Diagnosi consegnata: 5 regressioni dimostrate (D1-D5), 5 ipotesi aperte
+(P1-P5), 8 problemi esclusi (E1-E8), 6 test minimi (T1-T6). Nessuna soluzione
+applicata: si procede solo dopo la conferma di T1/T5.**
+
+---
+
+# T2-T5, CONCORRENZA E CONFRONTO GIT (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima delle due correzioni
+> richieste (hash del commit storico e stato reale della suite di test).
+> Testo invariato.
+
+# VERIFICA — Regressione strumenti: test T2-T5, concorrenza e confronto Git
+
+**Data:** 18-12-2026 · **21 verifiche eseguite, 0 FAIL · nessun codice, prompt, schema o configurazione modificato · nessuna soluzione applicata.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+> Nuova suite: `tools/test_diagnosi_tool.py`.
+
+---
+
+## 0. Confronto Git — nota preliminare sul commit richiesto
+
+**`7e08b9` NON ESISTE.** Ricerca effettuata su:
+
+| dove | esito |
+|---|---|
+| `isola` — tutti i commit (`git log --all`, **259 commit**, 7 branch: `main`, `architettura/mente-corpo-ingresso-chat`, `fix/memoryvision-jfif`, `fix/memoryvision-routing`, `fix/tab-azioni-decisione-unica`, `refactor/decisione-azioni-nella-chat`, `refactor/validazione-piani-pura`) | **non trovato** |
+| `git cat-file -t 7e08b9` (anche per prefisso parziale) | `Not a valid object name` |
+| `BACKUP_ISOLA` (tutti i rami) | **non trovato** |
+
+**Sostituto usato (il più vicino disponibile):** `9590128` *«Estrarre la
+validazione pura dei piani (#5)»* = **`be2434b~1`**, cioè letteralmente la
+versione precedente a `be2434b`. Da `9590128` a HEAD ci sono **61 commit**.
+
+| riferimento | valore |
+|---|---|
+| prima | `9590128` (= `be2434b~1`) |
+| modifica chiave | **`be2434b`** *«Portare la decisione delle azioni nel turno di Isola (#6)»*: `isola_controllore.py` **481 righe riscritte** (269+ / 322−), `isola_customtkinter.pyw` +58, nuovo `docs/VERIFICA_MENTE_CORPO_CHAT.md` |
+| dopo (corrente) | `248b2d3` = HEAD = `isola/` |
+
+---
+
+## 1. Test eseguiti — `tools/test_diagnosi_tool.py`: **21 OK, 0 FAIL**
+
+| blocco | verifica | esito |
+|---|---|---|
+| **T2a** | `avvia_azione_fisica` con `_azione_chat_abilitata=False` | **rifiuto**: `{"avviata": false, "motivo": "Lo strumento è disponibile solo durante una richiesta chat di Emi."}` |
+| **T2b** | con flag `True` il gate **non scatta** (si entra nel corpo del metodo) | **OK** |
+| **T3a** | `_inoltra` → **entrambe** le `self._chat()` con flag `True` e `_richiesta_corrente` corretta | **OK** |
+| **T3b** | due turni concorrenti sullo stesso Controllore → `_richiesta_corrente` **sovrascritto** durante il turno | **OK** — osservato: da `("messaggio lungo di Emi", True, "messaggio lungo di Emi")` a `("dopo", False, "ALTRO_TURNO")` |
+| **T3c** | il flag diventa `False` mentre il primo turno è ancora in corso | **OK** |
+| **T4a** | payload di un turno chat → **tutti** gli strumenti (`avvia_azione_fisica`, `save_visual_note`, `check_visual_memories`) | **OK** |
+| **T4b** | nessun filtro (`strumenti_consentiti` assente) e turno eseguito | **OK** |
+| **T4c** | system prompt con il blocco sulle azioni fisiche | **OK** |
+| **T5a-c** | `_voce_isola` **non** imposta il flag, **non** passa `strumenti_consentiti`, chiama `rispondi(..., solo_isola=True)` | **OK** |
+| **T5d** | con flag `False` il handler fisico viene rifiutato (la scena di `_voce_isola`) | **OK** |
+| **T5e** | i siti di `_voce_isola` sono narrativi | **OK** |
+| **C1a-c** | **stessa istanza di `Conversazione` su 2 thread**: nessuna eccezione, ogni risposta alla propria richiesta, strumenti intatti | **OK** |
+| **C2a-e** | **coda `IsolaLLM`**: 6 thread · **mai 2 richieste in parallelo (max=1)** · payload **invariati** (confronto profondo) · 6 risposte = gli echi delle 6 richieste · messaggi dei payload non riscritti | **OK** |
+
+---
+
+## 2. Risposte alle quattro domande
+
+### 2.1 `_voce_isola()` può ricevere e tentare di usare `avvia_azione_fisica` con il flag `False`?
+
+**SÌ (dimostrato).**
+- `_voce_isola` (`isola_controllore.py:3599`) chiama `Conversazione.rispondi(..., solo_isola=True)` **senza** `strumenti_consentiti` → **tutti gli strumenti registrati finiscono nel payload** (T5b/T5c).
+- Nel suo corpo **non compare mai** `_azione_chat_abilitata = True` (T5a) → il flag resta `False`.
+- Con flag `False` il handler restituisce **rifiuto** (T2a/T5d): la chiamata *viene tentata* e *respinta*, non eseguita.
+- Siti narrativi: `EPISODE_COMPLETED` (`:1756`), `WAITING_EMI` (`:1774`), `STEP_COMPLETED` (`:1785`), saluto di ricongiungimento (`:2857`).
+
+→ **Conseguenza:** in quei turni il modello **può** chiamare uno strumento fisico che verrà rifiutato: è il meccanismo di **D1/D2**.
+
+### 2.2 Due turni concorrenti possono sovrascrivere `_richiesta_corrente` o interferire con il flag?
+
+**SÌ (dimostrato, T3b/T3c).** `_richiesta_corrente` (`:3759`) e `_azione_chat_abilitata` (`:3799`) sono **campi singoli senza lock**; il `finally` (`:3807-3808`) li azzera alla **fine** del proprio turno. Nella prova, mentre il primo turno era dentro `_chat`, un secondo turno ha scritto `ALTRO_TURNO` e ha azzerato il flag: il primo ha osservato `("dopo", False, "ALTRO_TURNO")`. Il gate (`:3258`, `:3354`) legge quindi un valore che **può appartenere a un altro turno**.
+
+### 2.3 La stessa istanza di `Conversazione` può essere usata da più thread?
+
+**SÌ, senza errori e senza incrocio nelle prove (C1a-C1c).** Due thread sullo stesso oggetto: nessuna eccezione; ogni `rispondi()` restituisce esito vero; i payload sono distinti; `self.strumenti` resta invariato. Perché regge: `rispondi()` costruisce `messaggi`/`payload` **locali**, `self.strumenti` è in lettura, la scrittura passa da `memoria` (lock rientrante su SQLite). **Limite:** il test copre 2 thread × 1 turno con LLM finto — non prova l'intera catena (storia + proiezione + prompt cache) sotto carico reale.
+
+### 2.4 La coda di `IsolaLLM` serializza senza alterare nulla?
+
+**SÌ (C2a-C2e).** 6 thread, `stream=False` (il percorso dei tool):
+- **mai due richieste in parallelo** (`max parallelo = 1`, contatore nel fake);
+- **payload identici** al confronto profondo pre/post;
+- **6 risposte = gli echi delle 6 richieste**, nessun incrocio;
+- **messaggi dei payload non riscritti** durante il giro.
+
+**Limite:** coperto solo il percorso **non-streaming** (`_post_json`); `_post_stream` (chat senza tool) non è stato esercitato in questa prova.
+
+---
+
+## 3. Attribuzione delle regressioni ai commit
+
+Poiché `7e08b9` non esiste, il confronto è su `9590128` (= `be2434b~1`).
+
+| regressione | commit introduttivo | righe/simboli |
+|---|---|---|
+| **D1** — gate che rifiuta lo strumento fisico nei turni con flag `False` | **`be2434b`** (diff: `+if not getattr(self, "_azione_chat_abilitata", False):` nel handler; riscrittura di 481 righe in `isola_controllore.py`) | gate `:3258`, `:3354`; flag `:3799`, `:3807` |
+| **D2** — offerta incoerente (`_voce_isola` offre tutti i tool con flag `False`) | **`be2434b`** (nato il flag) + **assenza** di un filtro in `_voce_isola`, mai introdotto dai commit successivi | `_voce_isola:3599`, nessun `strumenti_consentiti` |
+| **D3** — system prompt cambiato (blocco «[Decisione ed esecuzione delle azioni fisiche]») | **`4dc800f`** *«Rendi esplicito il passaggio dalla decisione fisica al tool»* — **dopo** `be2434b` (`git log -S` lo indica come unico commit che lo introduce) | `isola_conversazione.py:316` |
+| **D4** — `_richiesta_corrente` campo singolo sovrascrivibile | **`be2434b`** (`+self._richiesta_corrente = testo`, `+self._azione_chat_abilitata = True`, nessun lock) | `:3759`, `:3799`, `:3807` |
+| **D5** — +3 thread e 4 turni interni a priorità chat | **`c849c41`/`0481594`** (decisioni progressive nel turno), **`2aa1986`** (iniziativa H24 + percezioni nel turno), **`087c7b8`/`6fbd11f`** (serializzazione), **`07f0e2a`** (+`strumenti_consentiti`), **`71b413d`** (rimuove l'ingresso H24 legacy `richiedi_iniziativa`) | `threading.Thread` 8→11; filtri `:1568, :1968, :2115, :2693` |
+| (nota) | **`71b413d`** spiega il crash delle nostre suite (`CicloPonte` senza `richiedi_iniziativa`) | — |
+
+**Se `7e08b9` è un commit di un branch non pubblicato**, va fornito (clone o
+hash completo): finché non esiste, l'attribuzione resta quella sopra.
+
+---
+
+## 4. Sintesi: dimostrato vs ipotesi
+
+**Dimostrato (eseguito qui):** D1 (rifiuto del gate con flag `False`) · D2
+(offerta senza filtro in `_voce_isola`) · D4 (sovrascrizione del campo fra turni
+concorrenti) · T4 (nessun filtro nella chat ordinaria) · C1 (istanza
+`Conversazione` condivisa sicura) · C2 (coda `IsolaLLM` serializzata e non
+alterata). **D3 e D5** sono **fatti di codice** (commit e conteggi), ma il loro
+**effetto sul comportamento del modello** resta un'ipotesi.
+
+**Ipotesi aperte (non provate):** P1 il modello non produce `tool_calls` · P2 il
+prompt cambiato (D3) altera il comportamento · P3 i nuovi thread ritardano la coda
+(chat) · P4 `max_tokens=1024` tronca gli argomenti · P5 il rifiuto di D1 si
+verifica in esecuzione reale. Tutte richiedono il PC.
+
+**Esclusi:** registrazione strumenti · filtro `strumenti_consentiti` sulla chat
+ordinaria · flag `False` nella risposta ordinaria a Emi · perdita di `tool_calls`
+nel formato standard · blocco di `save_visual_note` (non legge il flag) ·
+rilascio del flag (`try/finally`) · annullamento reciproco chat/turni interni ·
+struttura del ciclo dei tool.
+
+**Per `save_visual_note`:** D1-D5 **non** lo spiegano (il suo handler non legge
+il flag). La causa resta **P1/P2** (modello o posizione dei `tool_calls`).
+
+---
+
+## 5. Soluzioni
+
+**Nessuna applicata**, come richiesto. Le proposte della sezione precedente (B1
+`tool_calls` in entrambe le posizioni, B2 `max_tokens` dedicato, allineamento
+dell'offerta al flag) restano **in attesa** della conferma di **P1/P5** (JSON
+grezzo + audit della sessione reale su PC).
+
+---
+
+## 6. Limiti
+
+1. Tutte le prove sono con **oggetti finto/LLM finto**: **nessuna** con LM Studio,
+   finestra o PC di Emi → P1-P5 aperti.
+2. `7e08b9` **irreperibile**: confronto fatto su `9590128` (`be2434b~1`).
+3. La concorrenza è stata esercitata con 2 thread (Controllore) e 6 thread
+   (`IsolaLLM`): copre l'interleaving, non il carico reale.
+4. `tools/test_condivisa`, `test_afk`, `test_problemi`, `test_h24`, `test_p6`
+   restano **non allineati** al codice importato (crash su `richiedi_iniziativa` /
+   `AFK_SYSTEM_PROMPT`, asserzioni di versione): è la lacuna già documentata,
+   **non una nuova regressione**.
+
+---
+
+## 7. Stato
+
+**Diagnosi completata: 21/21 verifiche eseguite (T2, T3, T4, T5, C1, C2), 4
+risposte fornite con riferimenti a file e righe, attribuzione delle regressioni a
+`be2434b` / `4dc800f` / `c849c41`-`2aa1986`-`087c7b8`-`6fbd11f`-`07f0e2a`-`71b413d`,
+distinzione fra dimostrato e ipotesi. Nessuna soluzione applicata, nessun codice
+modificato.**
+
+---
+
+# CORREZIONI SU COMMIT E SUITE DI TEST (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'analisi della
+> soluzione alla concorrenza T3b/T3c. Testo invariato.
+
+# VERIFICA — Regressione strumenti: due correzioni (commit storico e stato reale dei test)
+
+**Data:** 18-12-2026 · **nessun codice applicativo modificato · nessuna soluzione applicata · 21 verifiche eseguite localmente, 0 FAIL.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 1. Correzione 1 — confronto Git sul commit corretto
+
+### 1.1 Il commit
+
+| | |
+|---|---|
+| **hash completo** | **`da7e08b9eb037546a0f96d04fff26a62c884187c`** |
+| soggetto | *«Correggere il routing tra MemoryVision e azioni fisiche»* |
+| data | 2026-12-18 16:58:57 +0100 |
+| esiste? | **SÌ** — verificato con `git log -1 <hash>` (clone completo, 260 commit) |
+| relazione con HEAD | **ancestro diretto** (`git merge-base --is-ancestor` → vero) |
+| distanza | **63 commit** fino a HEAD (`248b2d3`) |
+
+**Correzione della correzione:** nella versione precedente avevo usato `9590128`
+(«Estrarre la validazione pura dei piani (#5)») come sostituto. Quel commit è in
+realtà **il figlio immediato di `da7e08b9`** (è il primo della lista
+`da7e08b9..HEAD`): il mio confronto partiva quindi **un commit dopo** quello
+richiesto e ne saltava uno solo. Ora il confronto parte da `da7e08b9`.
+
+### 1.2 `git diff --stat da7e08b9…HEAD`
+
+```
+ROADMAP_ISOLA.md                      |   21 +-
+VERIFICA.md                           |  329 +++---
+docs/VERIFICA_MENTE_CORPO_CHAT.md     |  163 ++   (nuovo)
+isola_controllore.py                  | 1979 ++++++++++------------------
+isola_conversazione.py                |   66 +-
+isola_customtkinter.pyw               |  664 ++++--------
+isola_pianificatore.py                |  616 +------
+isola_validazione_piano.py            |  149 ++   (nuovo)
+tests/test_isola_validazione_piano.py |  123 ++   (nuovo)
+9 files changed, 2197 insertions(+), 1913 deletions(-)
+```
+
+**Il Controllore è il file più toccato (1979 righe cambiate)**: la finestra
+temporale della regressione coincide con la migrazione «mente-corpo».
+
+### 1.3 Attribuzione delle regressioni — baseline corretta (`da7e08b9…HEAD`)
+
+| regressione | commit introduttivo (verificato con `git log -S`) | riferimenti |
+|---|---|---|
+| **D1** — gate che rifiuta il tool fisico con flag `False` | **`be2434b`** *«Portare la decisione delle azioni nel turno di Isola (#6)»*, raffinato da **`f5e0dae`** | `isola_controllore.py:3258`, `:3354`, `:3799`, `:3807` |
+| **D2** — `_voce_isola` offre tutti i tool con flag `False` | **`be2434b`** (nasce il flag) + filtro **mai introdotto** nel resto della finestra | `:3599` |
+| **D3** — system prompt cambiato (blocco «[Decisione ed esecuzione delle azioni fisiche]») | **`4dc800f`** *«Rendi esplicito il passaggio dalla decisione fisica al tool»* (unico commit che lo introduce, dentro la finestra) | `isola_conversazione.py:316` |
+| **D4** — `_richiesta_corrente` campo singolo, senza lock | **`be2434b`** (`+self._richiesta_corrente = testo`, `+flag = True`) | `:3759`, `:3799`, `:3807` |
+| **D5** — +3 thread e 4 turni interni a priorità chat (`threading.Thread` **8 → 11**) | **`07f0e2a`**, **`131e81c`**, **`d5ac76a`**, **`2aa1986`**, **`7bf7ec2`** (tutti con `strumenti_consentiti`) · **`c849c41`/`0481594`** (decisioni progressive nel turno) · **`087c7b8`/`6fbd11f`** (serializzazione) | filtri `:1568, :1968, :2115, :2693` |
+| (nota) | **`71b413d`** *«Rimuove l'ingresso H24 legacy del CicloPonte»* → causa il crash delle nostre suite (`CicloPonte` senza `richiedi_iniziativa`) | — |
+| (nota) | **`9590128`** estrae `isola_validazione_piano.py` (−616 righe dal Pianificatore) | — |
+
+---
+
+## 2. Correzione 2 — stato reale della suite dei 21 test
+
+**La suite NON è disponibile su GitHub.** Fatti verificati:
+
+| verifica | esito |
+|---|---|
+| `tools/test_diagnosi_tool.py` esiste **nel workspace** | **SÌ** — 419 righe, 15.013 byte, Python 3.11.2 |
+| il workspace è un repository git? | **NO** — `git rev-parse --show-toplevel` → *fatal: not a git repository*; **nessun remote** configurato |
+| cosa è tracciato su GitHub | **32 file**; l'unico test è `tests/test_isola_validazione_piano.py` — **la cartella `tools/` non esiste affatto nel repository** |
+| è stato committato? | **NO** — e **non è committabile da qui** (niente `.git`, niente remote, niente credenziali) |
+
+**Dichiarazione esplicita:** `tools/test_diagnosi_tool.py` **non è riproducibile
+dal repository GitHub**. Chi clona `riflettosamente/isola` **non la trova**.
+
+### 2.1 Come sono stati eseguiti i 21 test (riproducibili solo in questo workspace)
+
+```bash
+# ambiente: Python 3.11.2, dipendenze esterne STUBATE nel test
+# (pydantic, requests, PySide6, bs4, duckduckgo_search) — nessuna rete, nessun LM Studio
+python3 tools/test_diagnosi_tool.py
+# atteso:  DIAGNOSI TOOL — RISULTATO: 21 OK, 0 FAIL
+```
+
+Il file (419 righe) fa, in ordine: **T2** gate di `avvia_azione_fisica` con
+flag `False`/`True` su un `Controllore` costruito con `__new__` + attributi finti ·
+**T3** `_inoltra()` con `_chat` intercettato (turno singolo e **due thread** sullo
+stesso Controllore, per la sovrascrizione di `_richiesta_corrente`) · **T4**
+`Conversazione.rispondi()` reale con LLM finto e 3 strumenti registrati ·
+**T5** corpo di `_voce_isola` (statico) + rifiuto del handler con flag `False` ·
+**C1** due thread sulla **stessa** `Conversazione` · **C2** coda `IsolaLLM` reale
+con `requests.post` finto e 6 thread (serializzazione, payload, echi).
+
+**Per renderla riproducibile da GitHub** serve committare e pushare il file —
+operazione che **non posso eseguire da questo workspace** (nessun repository git).
+Finché non avviene, i risultati dei 21 test vanno letti come **eseguiti qui, non
+verificabili da chi clona**. *(Da decidere: aggiungere `tools/` al repository, o
+spostare la suite in `tests/` accanto a `test_isola_validazione_piano.py`.)*
+
+---
+
+## 3. Risultati (eseguiti in questo workspace)
+
+**`python3 tools/test_diagnosi_tool.py` → 21 OK, 0 FAIL**
+
+| blocco | esito |
+|---|---|
+| **T2a** flag `False` → `{"avviata": false, "motivo": "Lo strumento è disponibile solo durante una richiesta chat di Emi."}` · **T2b** flag `True` → gate non scatta | **OK** |
+| **T3a** entrambe le `_chat()` con flag `True` e richiesta corretta · **T3b sovrascrizione di `_richiesta_corrente` fra due turni concorrenti** · **T3c flag azzerato da un altro turno** | **OK** |
+| **T4a-c** payload con tutti i tool, nessun filtro, blocco prompt presente | **OK** |
+| **T5a-e** `_voce_isola`: no flag, no filtro, `rispondi(solo_isola=True)`, handler rifiutato | **OK** |
+| **C1a-c** stessa `Conversazione` su 2 thread: 0 eccezioni, nessun incrocio | **OK** |
+| **C2a-e** coda `IsolaLLM` con 6 thread: max parallelo **1**, payload invariati, 6 echi = 6 richieste | **OK** |
+
+**T3b/T3c restano confermati tra i problemi dimostrati** (come richiesto): campi
+singoli senza lock, `_richiesta_corrente` (`:3759`) e `_azione_chat_abilitata`
+(`:3799`) azzerati dal `finally` (`:3807`) alla fine del turno altrui; i gate
+(`:3258`, `:3354`) possono leggere il valore di un altro turno.
+
+**Altre suite locali (allineate al workspace):** `test_condivisa 111` ·
+`test_afk 62` · `test_problemi 35` · `test_memvisiva 44` · `test_ricordi 79` ·
+`test_h24 64` · `test_p5 69` · `test_p6 47` · `test_separazione 30` ·
+`test_diag 37` · `test_pannelli 833 OK / 13 FAIL` (identici al baseline).
+**Anche queste suite vivono solo nel workspace**: su GitHub esiste solo
+`tests/test_isola_validazione_piano.py`.
+
+---
+
+## 4. Sintesi: dimostrato vs ipotesi
+
+**Dimostrato:** D1 (gate con flag `False`) · D2 (offerta senza filtro in
+`_voce_isola`) · **D4/T3b-T3c (concorrenza sui campi di stato)** · T4 (nessun
+filtro nella chat ordinaria) · C1 (istanza `Conversazione` condivisa sicura) ·
+C2 (coda `IsolaLLM` serializzata e non alterata).
+**D3 e D5** sono fatti di codice (commit e conteggi), il loro **effetto sul
+modello** resta un'ipotesi.
+
+**Ipotesi aperte (richiedono il PC):** P1 nessun `tool_calls` · P2 il prompt
+(`4dc800f`) altera il comportamento · P3 i nuovi thread ritardano la coda ·
+P4 `max_tokens=1024` tronca gli argomenti · P5 il rifiuto di D1 si verifica in
+esecuzione reale.
+
+**Esclusi:** registrazione strumenti · filtro `strumenti_consentiti` sulla chat
+ordinaria · flag `False` nella risposta a Emi · perdita di `tool_calls` nel
+formato standard · blocco di `save_visual_note` (non legge il flag) · rilascio
+del flag (`try/finally`) · annullamento reciproco chat/turni interni · struttura
+del ciclo dei tool.
+
+**Per `save_visual_note`:** D1-D5 **non** lo spiegano → causa resta P1/P2.
+
+---
+
+## 5. Soluzioni e limiti
+
+**Nessuna soluzione applicata**, come richiesto (nessun codice applicativo
+modificato in questo giro). Restano in attesa della conferma di **P1/P5**:
+B1 (`tool_calls` in entrambe le posizioni), B2 (`max_tokens` dedicato con i
+tool), allineamento offerta/flag.
+
+**Limiti:** prove con oggetti/LLM finto, **nessuna con LM Studio o finestra
+reale**; suite **non disponibili su GitHub** (vedi sez. 2); concorrenza esercitata
+con 2 e 6 thread; le suite `test_condivisa/afk/problemi/h24/p6` restano non
+allineate al codice importato (lacuna già documentata).
+
+---
+
+## 6. Stato
+
+**Due correzioni applicate: confronto Git rifatto su `da7e08b9eb037546a0f96d04fff26a62c884187c`
+(63 commit fino a HEAD) con attribuzione aggiornata; stato reale della suite
+documentato (locale, non su GitHub, non riproducibile da chi clona). 21/21 verifiche
+eseguite localmente. T3b/T3c confermati come problema dimostrato. Nessun codice
+modificato, nessuna soluzione applicata.**
+
+---
+
+# ANALISI SOLUZIONE B (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'implementazione
+> della soluzione B (contesto per richiesta con threading.local). Testo invariato.
+
+# VERIFICA — Soluzione alla concorrenza T3b/T3c: analisi delle alternative
+
+**Data:** 18-12-2026 · **sola analisi: nessun codice, prompt o configurazione modificato · nessuna soluzione applicata.**
+**`save_visual_note` resta un problema SEPARATO e NON è risolto da questa analisi.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 1. Anatomia del problema (fatti, dal codice)
+
+### 1.1 Chi scrive e chi legge
+
+| campo | scrittori | lettori |
+|---|---|---|
+| `_richiesta_corrente` | **solo `_inoltra()`** (`:3759`, azzerato `:3808`) | `avvia_azione_fisica:3264`, `gestisci_chiarimento_attivita:3372` |
+| `_azione_chat_abilitata` | **solo `_inoltra()`** (`:3799`, azzerato `:3807`) | `avvia_azione_fisica:3258`, `gestisci_chiarimento_attivita:3354` |
+
+Sono **stato di turno** (nascono e muoiono con un turno) conservato su un
+**oggetto singleton** (il Controllore), letto da handler che possono girare in un
+turno diverso da quello che li ha scritti.
+
+### 1.2 Thread effettivi
+
+| thread | cosa esegue |
+|---|---|
+| `_thread_invio` (`:3823`) | `_invia_sotto()` → `_inoltra()` — **unico percorso di produzione** (`invia()` **non ha chiamanti**: verificato) |
+| thread della finestra | `tick()` (`isola_finestra_qt_modificato:1622`) → `_avanza_azioni` → `_voce_isola` |
+| thread dedicati | `_esegui_turno_ripresa` (`:2570`), iniziativa (`:1988`), percezioni (`:2136`), decisione progressiva (`:1612`) |
+| worker LLM | `isola_llm` (unico) |
+
+### 1.3 Raggiungibilità: cosa chiude oggi la corsa
+
+- **`invia_in_thread:3821`** → `if self._thread_invio and self._thread_invio.is_alive(): return` → un secondo messaggio durante un turno **viene SCARTATO** (non accodato): i due `_inoltra` **non si sovrappongono** per questa via.
+- I turni interni e `_voce_isola` girano su thread **diversi** e **non scrivono** questi due campi: condividono solo `Conversazione` (test C1: sicuro).
+- **Conclusione:** T3b/T3c sono **difetti reali del disegno dello stato**, ma con gli ingressi attuali la sovrascrizione **non è raggiungibile dalla finestra** — lo è solo se: (a) si wiresse `invia()`, (b) un percorso futuro chiamasse `_inoltra` direttamente, (c) il test sintetico che l'ha dimostrata.
+- **Nota collaterale:** il guard **perde** i messaggi concorrenti: è una serializzazione accidentale con un effetto collaterale (messaggio di Emi perso), non una coda.
+
+---
+
+## 2. Alternative a confronto
+
+| | **A — Serializzare i turni** | **B — Contesto per richiesta (stato non condiviso)** | **C — Richiesta come parametro del tool** | **D — Rimuovere il gate** |
+|---|---|---|---|---|
+| **idea** | un lock/coda attorno al turno (`_inoltra` → `rispondi`) | i due campi diventano **per-thread** (`threading.local()`): ogni turno ha il suo slot, impostato e azzerato in `try/finally` | la richiesta passa nello **schema** del tool e torna nei parametri | niente gate |
+| **garanzia 1 (nessuna sovrascrizione)** | ✅ | ✅ (slot separati per costruzione) | ✅ | ❌ |
+| **garanzia 2 (richiesta giusta per `avvia_azione_fisica`)** | ✅ (turno unico) | ✅ (letta dallo stesso thread che ha eseguito `rispondi`) | ⚠️ dipende dal modello (può ometterla o sbagliarla) | ❌ |
+| **garanzia 3 (chat vs turni interni)** | ✅ ma **accodandoli** | ✅ per costruzione: i turni interni hanno un thread e slot vuoto → gate rifiuta come oggi | ⚠️ serve un altro criterio | ❌ |
+| **rischio principale** | il lock avvolge `rispondi()` (LLM, decine di secondi) → **tick/UI in attesa**, iniziativa H24 e percezioni in coda, rischio di stallo con la preemzione della chat | se un giorno un turno girasse su un thread riusato, lo slot andrebbe azzerato comunque dal `finally` (mitigato); stato meno ispezionabile da `self` | cambia **schema e prompt** (vincolo: non toccare), il modello potrebbe non restituirlo, e il vincolo «solo in chat» andrebbe riformulato | perde il vincolo «solo durante una richiesta chat di Emi» |
+| **impatto sui moduli** | `isola_controllore.py` (+lock/attesa), probabili test più fragili, possibile interazione con H24 | **solo `isola_controllore.py`** (definizione slot + 2 gate + `_inoltra`) | shell (schema) + handler | shell + handler |
+| **impatto su H24/AFK/percezioni/memoria** | **alto** (ritardi e code) | **nessuno** | nessuno | nessuno |
+| **secondo sistema decisionale** | no | no | no | no |
+
+**Perché A è meno adatta di quanto sembri:** la serializzazione **esiste già**
+(guard `:3821`) e il suo effetto collaterale è che i messaggi concorrenti
+**vengono persi**. Formalizzarla significherebbe scegliere tra: (i) tenere lo
+scarto (nessun guadagno per T3b/T3c, che restano coperti solo se un nuovo
+ingresso chiama `_inoltra`) o (ii) mettere una coda vera, cambiando il
+comportamento di H24 (i messaggi non verrebbero più persi) — una modifica
+comportamentale **fuori perimetro**. Inoltre il lock su `rispondi()` rischia di
+bloccare il tick mentre aspetta l'LLM.
+
+---
+
+## 3. Soluzione raccomandata: **B — contesto per richiesta (slot per thread)**
+
+### 3.1 Disegno
+
+```python
+# isola_controllore.py, __init__
+self._turno = threading.local()          # slot per-thread, nessun lock
+
+# _inoltra()  (unico scrittore, come oggi)
+self._turno.richiesta = testo
+self._turno.chat = True
+try:
+    ...                                   # _chat → rispondi → ciclo tool
+finally:
+    self._turno.richiesta = ""
+    self._turno.chat = False              # azzeramento SEMPRE, come oggi
+
+# gate nei due handler (sostituisce getattr(self, "_azione_chat_abilitata", False))
+if not getattr(self._turno, "chat", False):  → rifiuto
+richiesta = str(getattr(self._turno, "richiesta", "") or "")
+```
+
+### 3.2 Perché soddisfa i quattro obiettivi
+
+1. **Nessuna sovrascrizione**: lo slot è del thread, non dell'istanza → due
+   turni concorrenti non possono più leggersi l'un l'altro (la prova T3b diventa
+   impossibile per costruzione).
+2. **Richiesta giusta**: `avvia_azione_fisica` legge la richiesta **del thread
+   in cui sta girando il ciclo tool**, che è lo stesso thread di `_inoltra` che
+   l'ha scritta → associazione garantita, non sperata.
+3. **Chat vs turni interni**: i turni interni girano su thread propri → il loro
+   slot è vuoto → il gate rifiuta **esattamente come oggi**; nessuna coda, nessun
+   lock, nessun ritardo per iniziativa autonoma, percezioni o ripresa.
+4. **Nessun secondo decisore**: la decisione resta di Isola in `Conversazione`;
+   non si aggiunge logica, solo la **sede** dello stato.
+
+### 3.3 Cosa NON cambia
+
+`invia_in_thread` (guard `:3821`, scarto dei messaggi concorrenti) · priorità e
+worker `isola_llm` · `plan_action`, movimento, posizioni · iniziativa AFK
+(`start_afk`, `decidi_afk` remoto), percezioni, memoria, attività condivisa ·
+prompt e schema degli strumenti · `_voce_isola` e i turni interni.
+
+### 3.4 Rischi residui della scelta B
+
+1. Stato **meno ispezionabile**: i test che leggono `self._azione_chat_abilitata`
+   vanno aggiornati (oggi: solo `tools/test_diagnosi_tool.py`).
+2. Se un handler venisse invocato **fuori** da un turno (test, percorso futuro),
+   lo slot è vuoto → rifiuto, come il default attuale: **comportamento sicuro**.
+3. Se in futuro i turni girassero su un **pool di thread riusati**, il `finally`
+   resta l'unica garanzia: va mantenuto (come già oggi).
+4. Non risolve ciò che il guard **nasconde**: il messaggio concorrente viene
+   comunque **scartato** da `:3821` — è una questione separata (H24), non toccata.
+
+---
+
+## 4. Test necessari PRIMA dell'implementazione
+
+| # | test | verifica |
+|---|---|---|
+| **B1** | due thread, ciascuno con il proprio turno, handler intercettato | ogni handler legge la **propria** richiesta → T3b diventa impossibile |
+| **B2** | `avvia_azione_fisica` dentro il turno A e dentro il turno B | richiesta di A rispettivamente di B, **mai incrociata** (garanzia 2) |
+| **B3** | chiamata **fuori** da un turno (slot vuoto) | rifiuto identico all'attuale («solo durante una richiesta chat») |
+| **B4** | turno interno con `strumenti_consentiti=[...]` | slot vuoto → tool fisico **rifiutato**, come oggi |
+| **B5** | `_voce_isola` (flag assente) | rifiuto invariato |
+| **B6** | invariati: iniziativa AFK, percezioni sonore, memoria/`ORIGINE_AFK`, attività condivisa, priorità chat, guard `:3821` | nessun cambi di comportamento |
+| **B7** | regressione completa (`test_diagnosi_tool` con asserzioni aggiornate, `test_condivisa`, `test_afk`, `test_problemi`, `test_h24`, `test_p6`, `test_pannelli` 833/13) | 0 FAIL |
+| **B8** | **PC (da dichiarare)**: messaggio vero → tool eseguito, riga in `isola_tool_audit.jsonl` con la richiesta corretta | prova reale |
+
+---
+
+## 5. Fuori perimetro
+
+- **`save_visual_note`**: problema **separato**, **non risolto** da questa
+  analisi (le cause restano P1/P2 del report precedente: modello o posizione dei
+  `tool_calls`).
+- Nessuna modifica a prompt, schema degli strumenti, `isola_llm.py`, H24, AFK,
+  percezioni, memoria, attività condivise.
+- Nessuna coda, nessun lock, nessun secondo sistema decisionale introdotti.
+
+---
+
+## 6. Stato
+
+**Analisi conclusa: alternative A/B/C/D confrontate con garanzie, rischi e
+impatto sui moduli; raccomandata la soluzione B (stato per richiesta, slot per
+thread) con i suoi 4 rischi residui; 8 test (B1-B8) definiti per prima
+dell'implementazione. Nessuna modifica applicata.**
+
+---
+
+# SOLUZIONE B IMPLEMENTATA (controllore 1.5.1, 18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della correzione
+> 1.5.2 (slot nato nel costruttore). Testo invariato.
+
+# VERIFICA — Soluzione B implementata: contesto per richiesta con `threading.local()`
+
+**Data:** 18-12-2026 · **1 sorgente modificato · `test_diagnosi_tool` 27/27 · B7: nessun fallimento introdotto.**
+**`save_visual_note` resta un problema SEPARATO, non toccato.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 1. File modificati e versioni
+
+| file | da → a | cosa |
+|---|---|---|
+| `isola/isola_controllore.py` | `1.5.0` → **`1.5.1`** | rimossi `_richiesta_corrente` e `_azione_chat_abilitata`; + **`_slot_turno()`** (slot `threading.local`, creato pigramente) · `_inoltra()` diventa wrapper che imposta/azzera lo slot in `finally`, corpo spostato in **`_inoltra_turno()`** · i **2 handler** leggono solo lo slot |
+| `tools/test_diagnosi_tool.py` | 21 → **27 verifiche** | T3 riscritto come **due `_inoltra` reali concorrenti**; nuova sezione **B2**; T5a/T5a2 sul wrapper |
+| `tools/test_afk · test_condivisa · test_h24 · test_p5 · test_problemi` | asserzioni | solo allineamento `version: 1.5.1` del Controllore |
+
+**Non modificati:** prompt, schema degli strumenti, `isola_llm.py`, `isola_conversazione.py`, `isola_azioni.py`, `isola_pianificatore.py`, `isola_memoria.py`, `isola_customtkinter.pyw`, `isola_finestra_qt_modificato.py`, `isola_cognitive_engine.py`, `save_visual_note`, **guard `invia_in_thread():3821` (scarto invariato)**, H24, AFK, percezioni, attività condivise.
+
+---
+
+## 2. Soluzione applicata
+
+```python
+# __init__ (pigro, come _risposte()) — NESSUN lock, NESSUNA coda
+def _slot_turno(self) -> threading.local: ...
+
+# _inoltra(): ingresso/uscita del turno
+slot = self._slot_turno(); slot.richiesta = testo; slot.chat = True
+try:    return self._inoltra_turno(testo)      # corpo invariato
+finally: slot.richiesta = ""; slot.chat = False
+
+# i due handler: lettura SOLO dal proprio thread
+if not getattr(self._slot_turno(), "chat", False):  → rifiuto
+richiesta = str(getattr(self._slot_turno(), "richiesta", "") or "")
+```
+
+- **Inizializzazione all'inizio del percorso e azzeramento sempre nel `finally`**, vale anche per le uscite anticipate (gate, rifiuti, episodio attivo).
+- **Ogni handler legge esclusivamente il contesto del proprio turno chat**: lo slot è del thread che esegue `rispondi()`, lo stesso di `_inoltra()` che lo ha scritto.
+- **Nessun lock, nessuna coda, nessun secondo decisore**: la decisione resta di Isola in `Conversazione`; è cambiata solo la *sede* dello stato.
+- **Invariati per costruzione:** turni interni su thread propri → slot vuoto → entrambi gli handler rifiutano; `_voce_isola` idem; H24, AFK, percezioni, memoria, attività condivise, priorità worker senza cambi.
+
+---
+
+## 3. Test eseguiti — risultati effettivi
+
+### 3.1 `tools/test_diagnosi_tool.py` → **27 OK, 0 FAIL**
+
+| blocco | verifica | esito |
+|---|---|---|
+| **B1** (T3b/T3c riscritti) | **due chiamate CONCORRENTI reali a `_inoltra()`**, richieste diverse, stesso Controllore: ciascuno ha visto `chat=True` e **la propria** richiesta, all'ingresso e dopo la finestra di concorrenza | **OK — 0 contaminazioni** |
+| **B2a** | `avvia_azione_fisica` nel turno A → memoria: `Richiesta di Emi: richiesta A di Emi` | **OK** |
+| **B2b** | turno B → `richiesta B di Emi`, **nessuna traccia della A** | **OK** |
+| **B2c** | `gestisci_chiarimento_attivita` nel turno C → `resume_staged_decision("chiarimento per la C")` | **OK** |
+| **B2d** | slot vuoto → **entrambi gli handler rifiutano** | **OK** |
+| **B2e** | entrambi leggono **solo** `_slot_turno()`, nessun vecchio campo | **OK** |
+| T2a-b | gate con slot attivo/inattivo | **OK** |
+| T4a-c | payload con tutti i tool, nessun filtro, blocco prompt | **OK** |
+| T5a/T5a2 | `_voce_isola` non imposta il contesto · `_inoltra` imposta e azzera lo slot nel `finally` | **OK** |
+| T5b-e | senza filtro, `rispondi(solo_isola=True)`, handler rifiutato | **OK** |
+| C1a-c | stessa `Conversazione` su 2 thread: 0 eccezioni, nessun incrocio | **OK** |
+| C2a-e | coda `IsolaLLM` (6 thread): max parallelo **1**, payload invariati, 6 echi = 6 richieste | **OK** |
+
+### 3.2 Regressione B7 — fallimenti preesistenti vs introdotti
+
+| suite | esito | classe |
+|---|---|---|
+| `test_pannelli.py` | **833 OK, 13 FAIL — identici al repository di partenza** | **preesistenti, invariati** |
+| `test_diagnosi_tool.py` | **27 OK, 0 FAIL** | verdi |
+| `test_problemi.py` | **31 OK, 4 FAIL** (`3a`, `3b` su avvio in chat, `4a`, `4b` versioni) | **preesistenti** (registrati dopo l'import) |
+| `test_condivisa.py` | crash: `'CicloPonte' object has no attribute 'richiedi_iniziativa'` | **preesistente** (`71b413d` ha rimosso la porta dalla shell) |
+| `test_afk.py` | crash: `cannot import name 'AFK_SYSTEM_PROMPT'` | **preesistente** (simbolo rimosso dal Pianificatore upstream) |
+| `test_h24.py` | crash: `cannot import name 'RIPRESA_SYSTEM_PROMPT'` | **preesistente** (idem) |
+| `test_p6.py` | crash: `'CicloPonte' object has no attribute '_iniziativa'` | **preesistente** (`_iniziativa` è passata al Controllore) |
+| `test_ricordi.py` · `test_diag.py` | **79/0 · 37/0** | verdi |
+| `test_memvisiva.py` | **42 OK, 2 FAIL** (`6a` aspetta memoria_visiva `0.2.0`, realtà `0.3.0`; `6c` aspetta conversazione `0.5.2`/shell `1.5.1`, realtà `0.6.2`/`2.3.0`) | **preesistenti** (versioni cambiate dall'import) |
+| `test_separazione.py` | **29 OK, 1 FAIL** (`8 versioni`, stesso motivo: `0.6.2`/`2.3.0`) | **preesistente** (idem) |
+
+**Nessun fallimento è stato introdotto da questa modifica.** Le uniche
+asserzioni toccate in questo lotto sono le **versioni del Controllore**
+(`1.5.1`) in 5 file di test; i 9 problemi sopra derivano dall'import del
+repository upstream (simboli rimossi: `richiedi_iniziativa`, `AFK_SYSTEM_PROMPT`,
+`RIPRESA_SYSTEM_PROMPT`, `_iniziativa` nella shell) e da versioni non
+rallineate (`0.3.0`, `0.6.2`, `2.3.0`).
+
+### 3.3 Verifica finale sui vecchi campi condivisi
+
+| verifica | esito |
+|---|---|
+| assegnazioni/letture di `_azione_chat_abilitata` / `_richiesta_corrente` come stato | **0** |
+| residui nei sorgenti | **2**, nel **changelog** che documenta la rimozione (`isola_controllore.py:69-70`) — documentazione, non codice |
+| residui nei test | **1**: `test_diagnosi_tool.py:375`, l'**asserzione di assenza** |
+| `py_compile` su `isola/*.py isola/*.pyw` | **OK** (20 file) |
+
+---
+
+## 4. Limiti delle verifiche
+
+1. **Nessuna prova con LM Studio o finestra reale**: tutto eseguito con oggetti finto/LLM finto → **non è verificato** il comportamento reale con Gemma (B8 aperto: messaggio vero → riga in `isola_tool_audit.jsonl` con la richiesta corretta).
+2. **Concorrenza esercitata con 2 thread** e finestra di 250 ms: prova l'interleaving, non il carico reale.
+3. **Le suite non allineate al repository importato restano tali** (9 problemi in §3.2): il riallineamento è fuori perimetro di questo lotto.
+4. **`save_visual_note` non è toccato e non è risolto** (cause P1/P2).
+5. Il **guard `invia_in_thread():3821`** continua a **scartare** i messaggi concorrenti: la soluzione B elimina la contaminazione dello stato, **non** la perdita dei messaggi (questione H24, non toccata).
+
+---
+
+## 5. Stato
+
+**Soluzione B implementata: slot thread-local per richiesta, wrapper `_inoltra` con `finally`, 2 handler aggiornati. `test_diagnosi_tool` 27/27 (B1, B2a-e, T2-T5, C1, C2); regressione B7 con **0 fallimento introdotto**; residui ai vecchi campi **0 nel codice**. Nessun lock, coda, prompt, schema o `isola_llm.py` toccato; guard `invia_in_thread` invariato; `save_visual_note` fuori perimetro.**
+
+**Non eseguito e quindi non dichiarato superato:** qualsiasi prova runtime con LM Studio o finestra reale.
+
+---
+
+# CORREZIONE 1.5.2 — SLOT NATO NEL COSTRUTTORE (18-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima della diagnosi
+> lettura-only del tool calling (chiamate narrate, audit vuoto). Testo invariato.
+
+# VERIFICA — `threading.local()` pigro: rischio confermato e correzione 1.5.2
+
+**Data:** 18-12-2026 · **1 sorgente modificato (`isola_controllore.py 1.5.1 → 1.5.2`) · `test_diagnosi_tool` 35/35 · nessun fallimento introdotto.**
+**Nessun test con LM Studio: rimandato, come richiesto, a una sessione separata sul PC.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 1. La domanda di Emi e la conclusione
+
+> Due thread che accedono contemporaneamente per la prima volta a `_slot_turno()`
+> potrebbero creare due oggetti distinti e sovrascrivere il riferimento `_turno`?
+
+**SÌ: il rischio è concreto.** Misurato, non ipotizzato.
+
+Il ramo pigro era un check-then-set su `self.__dict__`:
+
+```python
+slot = self.__dict__.get("_turno")
+if slot is None:
+    slot = threading.local()
+    self.__dict__["_turno"] = slot   # <-- l'ultimo scrive, il primo perde il riferimento
+return slot
+```
+
+Tra il `get` (entrambi vedono `None`) e i due `set` il GIL può passare il
+controllo: l'ultimo `set` **vince**, e il thread che ha creato l'altro oggetto
+continua a scrivere in uno `threading.local()` **orfano**, mentre gli handler —
+che richiamano `_slot_turno()` — leggono il **vincitore**. Conseguenza: la
+richiesta scritta dal turno perdente **non è visibile**, e il gate si comporta
+come se non ci fosse un turno di chat (rifiuto o valore vuoto).
+
+**Misura (600 round × 8 thread, `sys.setswitchinterval(1e-6)` per forzare
+l'interleaving):**
+
+| pattern | round con oggetti distinti |
+|---|---|
+| pigro `get → set` (il precedente) | **25 / 600** |
+| in quei 25 round, scrittura non raggiungibile tramite il riferimento finale | **25 / 25** |
+| corretto (`setdefault`) | **0 / 600** |
+
+---
+
+## 2. Correzione minima applicata
+
+1. **`__init__`**: il riferimento nasce lì, come proposto —
+   `self._turno = threading.local()`. Il percorso di produzione **non tocca mai**
+   il ramo pigro.
+2. **Ramo di compatibilità** (necessario perché i test costruiscono il
+   `Controllore` con `__new__`, senza `__init__`): la creazione passa da
+   `get → set` a **`dict.setdefault`**, che per una dict ordinaria è un'unica
+   operazione in C **senza rilascio del GIL** → due thread che arrivano insieme
+   ricevono **lo stesso oggetto**.
+
+```python
+slot = self.__dict__.get("_turno")
+if slot is not None:
+    return slot
+return self.__dict__.setdefault("_turno", threading.local())
+```
+
+**Nessun lock, nessuna coda, nessun nuovo decisore.** Tutto il resto della
+soluzione B è **invariato** (`_inoltra` wrapper + `finally`, `_inoltra_turno`,
+i due handler che leggono dallo slot).
+
+---
+
+## 3. File modificati e versioni
+
+| file | da → a | delta |
+|---|---|---|
+| `isola/isola_controllore.py` | `1.5.1` → **`1.5.2`** | **+29 / −7 righe** vs upstream HEAD: una riga in `__init__`, 3 nel ramo pigro, 2 docstring, resto changelog + versione |
+| `tools/test_diagnosi_tool.py` | 27 → **35 verifiche** | nuova sezione **R** (R0a-R0c, R1-R3) |
+| `tools/test_afk · test_condivisa · test_h24 · test_p5 · test_problemi` | asserzioni | solo `version: 1.5.2` del Controllore |
+
+**Non toccati:** prompt, schema degli strumenti, `isola_llm.py`, altri moduli,
+`save_visual_note`, guard `invia_in_thread()` (che continua a scartare i messaggi
+concorrenti).
+
+**Verifica di perimetro:** diff contro upstream HEAD (`a36fddd`) → le uniche righe
+di codice cambiate sono `self._turno = threading.local()` in `__init__` e il
+`return self.__dict__.setdefault(...)`; **nessuna `Lock()` aggiunta**;
+`_chat`, `contesto_assenza`, `registra_decisione_afk`, `registro_azioni`,
+`invia_in_thread`, `_avanza_azioni` sono **identiche** a upstream (confronto
+md5 dei corpi). `py_compile` su 20 file: **OK**.
+
+> Nota: upstream HEAD (`a36fddd` *Add files via upload*) contiene già la
+> soluzione B 1.5.1 — quindi il delta locale di questo giro è **solo** la
+> correzione 1.5.2.
+
+---
+
+## 4. Test eseguiti
+
+### 4.1 Suite `tools/test_diagnosi_tool.py` → **35 OK, 0 FAIL**
+
+| # | verifica | esito |
+|---|---|---|
+| **R0a** | replica del pattern pigro `get → set`, 8 thread × 600 round | **OK** — **25/600** round con oggetti distinti (rischio confermato) |
+| **R0b** | in quei round, la scrittura del thread perdente non è raggiungibile dal riferimento finale | **OK** — **25/25** |
+| **R0c** | `_slot_turno()` corrente, ramo di compatibilità forzato (`__dict__.pop("_turno")`) | **OK** — **0/600** divergenze |
+| **R1** | `__init__` contiene `self._turno = threading.local()` | **OK** |
+| **R1b** | nessun `self.__dict__["_turno"] =` residuo; presente il `setdefault` | **OK** |
+| **R1c** | nessun lock introdotto per lo slot | **OK** |
+| **R2** | oggetti costruiti **senza** `__init__`: stesso slot, nessuna eccezione | **OK** |
+| **R3** | due turni sovrapposti (barriera + 50 ms) sullo stesso Controllore: ognuno rilegge **la propria** richiesta con `chat=True` | **OK** — `{'A': ('richiesta A', True), 'B': ('richiesta B', True)}` |
+| B1 | due `_inoltra()` reali concorrenti: nessuna contaminazione | **OK** |
+| B2a-c | `avvia_azione_fisica` e `gestisci_chiarimento_attivita` ricevono la richiesta del proprio turno | **OK** |
+| B2d-e | fuori turno entrambi rifiutano; leggono solo lo slot | **OK** |
+| T2 · T4 · T5a-e | gate, payload con tutti i tool, wrapper con `finally`, `_voce_isola` | **OK** |
+| C1a-c | stessa `Conversazione` su 2 thread | **OK** |
+| C2a-e | coda `IsolaLLM` (6 thread): max parallelo **1**, payload invariati, 6 echi | **OK** |
+
+### 4.2 Regressione — fallimenti preesistenti vs introdotti
+
+| suite | esito | classe |
+|---|---|---|
+| `test_diagnosi_tool` | **35 OK, 0 FAIL** | verdi |
+| `test_pannelli` (statica) | **833 OK, 13 FAIL — identici al repository di partenza** | preesistenti |
+| `test_ricordi` · `test_diag` | **79/0 · 37/0** | verdi |
+| `test_p5` | **67 OK, 2 FAIL** — `T4c` (contesto in `_chat`), `V6 lock sempre 3` | **preesistenti**: `with self._mx_avanzamento` è **7** sia in upstream sia nel mio file; il test si aspetta 3 → asserzione non allineata all'import |
+| `test_problemi` | **31 OK, 4 FAIL** — `3a`, `3b`, `4a`, `4b` | preesistenti (post-import) |
+| `test_memvisiva` | **42 OK, 2 FAIL** — `6a` (`0.2.0` vs reale `0.3.0`), `6c` (`0.5.2`/`1.5.1` vs `0.6.2`/`2.3.0`) | preesistenti (versioni dell'import) |
+| `test_separazione` | **29 OK, 1 FAIL** — `8 versioni` (stesso motivo) | preesistente |
+| `test_condivisa` · `test_afk` · `test_h24` · `test_p6` | crash su simboli rimossi upstream (`richiedi_iniziativa`, `AFK_SYSTEM_PROMPT`, `RIPRESA_SYSTEM_PROMPT`, `_iniziativa` nella shell) | preesistenti |
+
+**0 fallimenti introdotti da questa modifica**, provato in tre modi: delta di 29+/7−
+righe confinato a `__init__`/`_slot_turno`/changelog; nessuna `Lock()` aggiunta e
+conteggio `with self._mx_avanzamento` invariato (7 = 7); le 6 funzioni vicine
+sono **bit-identiche** a upstream. Le asserzioni di versione toccate riguardano
+solo il Controllore.
+
+---
+
+## 5. Limiti
+
+1. **Nessun test runtime con LM Studio o finestra reale** — rimandato alla
+   sessione separata sul PC, come richiesto.
+2. **R0a/R0c sono misure probabilistiche**: l'interleaving è forzato con
+   `sys.setswitchinterval(1e-6)`, quindi la frequenza reale in produzione è più
+   bassa, non nulla. **R0c** (0/600) è un'osservazione, non una prova formale di
+   atomicità: la garanzia poggia su `__init__` (che elimina il ramo pigro in
+   produzione) e sulla natura di `dict.setdefault` su dict ordinarie.
+3. R3 usa un Controllore senza `__init__` (ramo di compatibilità) e due thread:
+   copre l'interleaving, non il carico reale.
+4. Le suite non allineate all'import restano tali (9 problemi in §4.2): il
+   riallineamento è fuori perimetro.
+5. **`save_visual_note` non è toccato né risolto** (cause P1/P2 del report
+   precedente).
+
+---
+
+## 6. Stato
+
+**Correzione 1.5.2 applicata e verificata: il rischio segnalato da Emi era
+concreto (25/600 round divergenti con il pattern precedente) ed è eliminato —
+lo slot nasce in `__init__` e il ramo di compatibilità usa `dict.setdefault`
+(0/600 divergenze). `test_diagnosi_tool` 35/35, regressione senza fallimenti
+introdotti, delta confinato a 29+/7− righe nel solo `isola_controllore.py`.**
+
+**Non eseguito e quindi non dichiarato superato:** il test reale con LM Studio.
+
+---
+
+# DIAGNOSI STRUMENTI — CHIAMATE NARRATE (19-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'analisi dei log
+> 00:51-00:56 (iniziativa AFK muta, pensieri trattenuti, richiamo associativo).
+> Testo invariato.
+
+# VERIFICA — Chiamate narrate ma non eseguite: percorso effettivo e punto di rottura
+
+**Data:** 18-12-2026 · **diagnosi esclusivamente in lettura: nessun file modificato** (nessun prompt, nessuno schema, nessun handler, nessun `isola_llm.py`/`isola_conversazione.py` toccato).
+**Nessuna implementazione: si aspetta approvazione.**
+
+> **Archivio.** I report precedenti sono in `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. Sintomi da spiegare
+
+| sintomo | osservato sul PC |
+|---|---|
+| richiesta di spostamento in soggiorno | Isola **narra** `avvia_azione_fisica`, posizione invariata, **TAB Azioni vuoto** |
+| richiesta di consultare la memoria visiva | Isola **narra** `check_visual_memories`, **`isola_tool_audit.jsonl` non aggiornato** |
+| storicamente | `identify_image` e `list_memory_images` hanno prodotto **chiamate reali registrate** in audit |
+| soluzione B (`threading.local()`) | implementata, **il problema persiste** → non era la causa |
+
+**Deduzione strutturale immediata.** L'audit è scritto **solo** dentro
+`Conversazione.esegui_strumento()` (`isola_conversazione.py:534`, chiamata a
+`:723`). Audit vuoto ⇒ **il dispatch non è mai avvenuto** ⇒ la catena si rompe
+**prima o ad `:701`**, non nel Controllore e non negli handler. Questo scarta
+anche la soluzione B come causa del sintomo (coerente con quanto osservato).
+
+---
+
+## 1. Percorso effettivo, con file e righe
+
+```
+Conversazione.rispondi()                       isola_conversazione.py
+  661  usa_strumenti = bool(strumenti)          ← strumenti = _elenco_strumenti() (:485)
+  675  "stream": not usa_strumenti              ← con tool: NON in streaming
+  678  payload["tools"] = strumenti
+  686  self.llm.esegui(payload, PRIORITA_CHAT, stream=payload["stream"], cancel_check=…)
+       │
+IsolaLLM                                       isola_llm.py
+  177  esegui()      → coda a priorità
+  299  _lavoratore() → 309 if req.annulla.is_set(): risultato=None
+  328  _esegui()     → 333 stream → _post_stream | 335 → _post_json
+  ---
+  371  requests.post(chat_url, json=req.payload, stream=False, timeout=…)
+  378  response.raise_for_status()
+  379  dati = response.json()                   ← ULTIMO punto con il JSON INTEGRO
+  381  scelta    = (dati.get("choices") or [{}])[0]
+  382  messaggio = scelta.get("message") or {}
+  384  "finish_reason": scelta.get("finish_reason")
+  386  "content":  fix_mojibake(_coerce(messaggio.get("content")))
+  390  "reasoning_content": _coerce(messaggio.get("reasoning_content"))
+  398  "tool_calls": messaggio.get("tool_calls") or None      ← UNICA posizione letta
+       │
+  701  richieste = messaggio.get("tool_calls") or []
+  703  if not richieste:                        → contenuto = message.content → BREAK
+  709  # solo qui il modello "ha chiamato"
+  720      argomenti = json.loads(funzione.get("arguments") or "{}")  # TypeError → {}
+  723      risultato = self.esegui_strumento(nome, argomenti)
+  534      → _registra_audit(...)               ← qui nasce isola_tool_audit.jsonl
+```
+
+---
+
+## 2. Dove può interrompersi — prove eseguite sul parser
+
+Simulazioni di risposta (nessun file toccato, `requests.post` intercettato in
+memoria) su `_post_json()`:
+
+| # | forma della risposta | `content` restituito | `tool_calls` restituito | `finish_reason` | esito del ciclo |
+|---|---|---|---|---|---|
+| A | `message.tool_calls` **(formato atteso)** | `""` | **conservato integralmente** (id, nome, argomenti) | `tool_calls` | dispatch + audit ✅ |
+| B | **`choices[0].tool_calls`** (posizione alternativa) | `"narrando"` | **`None` — PERSO** | `tool_calls` | **narrazione, nessun audit** ⚠️ |
+| C | `message.tool_calls = []` (lista vuota) | `"uso check_visual_memories"` | `None` | `stop` | narrazione, nessun audit (comportamento corretto ma silenzioso) |
+| D | `content` come lista di parti | `"ciao mondo"` (`_coerce` ricuce) | `None` | `stop` | ok |
+| E | `content = None` | `""` | `None` | `stop` | ok |
+| F | `choices = []` (malformato) | `""` | `None` | `None` | `"risposta vuota"` (il turno non esplode) |
+| G | corpo senza `choices` | `""` | `None` | `None` | `"risposta vuota"` |
+| H | `finish_reason="length"` + `tool_calls` parziali | testo | **conservato**, argomenti troncati | `length` | `json.loads` fallisce → `{}` → handler **richiamato** → **l'audit avrebbe una riga** |
+
+**Stream (caso limite).** `_post_stream()` legge solo `delta.content` e
+`delta.reasoning_content` (`:462-469`): nella prova con chunk
+`delta.tool_calls` frazionati ha restituito `content="Uso "`,
+**`tool_calls=None`**, `finish_reason="tool_calls"` → **una chiamata in streaming
+è persa per intero**. Oggi non accade perché `:675` forza `stream=False` quando
+ci sono tool — ma è il motivo per cui **B non può essere curata "a caso"**: se un
+domani un percorso manda tool in streaming, la chiamata sparisce senza errori.
+
+**Tre letture corrette, una fragile.** `finish_reason` (`:384`) e `content`
+(`:386`) sono letti bene; **`tool_calls` è letto in un solo posto (`:398`)**.
+
+---
+
+## 3. Evidenze aggiuntive nel codice (non di parsing)
+
+### 3.1 Registrazione: i due strumenti non sono nella stessa condizione
+
+| blocco | righe shell | strumenti | protezione |
+|---|---|---|---|
+| memoria_visiva | `_elenco` **938 → 1034** | `check_visual_memories`, `save_visual_note`, `rename_visual_memory` | **un solo `try` ampio**: `except Exception: LOGGER.exception("Strumento memoria_visiva non disponibile")` (`:1033-1034`) |
+| visione_web | **1159 → 1231** | 7, tra cui `identify_image`, `list_memory_images` | altro `try` (→ `:1231`) |
+| memoria_cognitiva | **1061 → 1143** | 11 | altro `try` (→ `:1143`) |
+| **`avvia_azione_fisica`** | **1434** (registro **fuori** da ogni `try`, verificato) | — | sempre registrato |
+| totale | | **29** | |
+
+**Conseguenza per `check_visual_memories`:** se il blocco 938-1034 solleva
+eccezione (import, Valves, `_memoria_visiva.llm = llm`, o una delle 3
+registrazioni), i **3 tool spariscono in silenzio** dal payload → il modello, che
+li conosce perché nominati nel DNA, **li narra** → audit vuoto → TAB vuoto.
+**Questo sintomo è identico a "il modello non chiama"**: senza il JSON grezzo non
+si distinguono.
+
+**Conseguenza per `avvia_azione_fisica`:** è registrato fuori da ogni `try` ed è
+**presente nel payload** (verificato in dinamica nelle suite di diagnosi:
+`tools = ['avvia_azione_fisica', …]`). Quindi la sua rottura **non è di
+registrazione**: resta parsing (caso B) o scelta del modello (caso C).
+
+**Asimmetria utile:** gli strumenti che hanno funzionato in passato stanno nel
+blocco **visione_web (1159-1231)**, quello che oggi falla nel blocco
+**memoria_visiva (938-1034)** → blocchi diversi, `try` diversi.
+
+### 3.2 Forma dello schema
+
+`avvia_azione_fisica` è l'unico strumento con **`passi`: array di oggetti**
+(5 proprietà annidate) e **senza `required`** (shell 1435-1478).
+`identify_image`/`list_memory_images`/`check_visual_memories` hanno solo
+parametri `string`/`integer` semplici. Se il collo di bottiglia fosse la
+**difficoltà del formato nativo Gemma 4 con parametri annidati**, il sintomo
+colpirebbe per primo `avvia_azione_fisica` — che infatti è tra i due rotture.
+**Non è una prova**: è una differenza oggettiva fra ciò che funziona e ciò che falla.
+
+---
+
+## 4. Diagnosi
+
+**Catena integra fino a `isola_llm.py:379`.** La rottura è tra la riga **379** e
+la riga **701** di `isola_conversazione.py`, cioè nella **scelta di quali campi
+del JSON leggere**, oppure **nella risposta stessa** (che non contiene chiamate).
+Non è nel Controllore, non negli handler, non nello slot thread-local, non nel
+`validate_plan`: **nessuno di questi viene raggiunto**, perché l'audit — che è
+l'unica prova di raggiungimento — è vuoto.
+
+Due famiglie di cause, **non distinguibili dal solo codice**:
+
+| # | causa | meccanismo nel codice | plausibilità |
+|---|---|---|---|
+| **H1** | La chiamata **c'è**, ma il server la mette dove `:398` non guarda | provato in laboratorio: caso **B** → `tool_calls=None`, `content="narrando"` | alta per il meccanismo (perdita silenziosa certa), ignota per i fatti |
+| **H2** | La chiamata **non c'è**: il modello ha scritto testo (`finish_reason="stop"`, nessun o vuoto `tool_calls`) | caso **C** — comportamento corretto ma muto | alta; è ciò che il testo di Isola sembra dire |
+| **H3** | `check_visual_memories` **non era nel payload** (blocco 938-1034 fallito in silenzio) | `try/except` con sola log-line | **specificità forte**: il sintomo memoria_visiva non richiede H1/H2 |
+| **H4** | LM Studio scarta i `tools` per questo modello (richiesta accettata, risposta senza chiamate) | identico a H2 lato nostro | media; serve il log del server |
+
+**Ipotizzabili ed escluse:**
+- **troncamento `max_tokens=1024` (caso H)**: **escluso** — l'handler sarebbe
+  comunque invocato con `{}` e **l'audit avrebbe una riga**;
+- **dispatch rotto / nome non corrispondente**: **escluso** — caso **A** dimostra
+  che quando il campo è nella posizione attesa, `id`/nome/argomenti passano
+  intatti e `esegui_strumento` registrerebbe `MISSING` anche per un nome errato;
+- **soluzione B / `threading.local()`**: **esclusa** (il gate non viene raggiunto).
+
+---
+
+## 5. Punto consigliato per la diagnostica temporanea
+
+### 5.1 Raccomandazione primaria — zero codice (da fare subito sul PC)
+
+**Catturare la risposta grezza fuori dal progetto**: log interno di LM Studio o
+proxy locale sulla porta `1234`. Il JSON grezzo di **una** di quelle due risposte
+chiude H1 vs H2 vs H4 senza toccare il repository. È l'unico passo che rispetta integralmente tutti i vincoli di questa fase.
+
+### 5.2 Punto in-app, se serve una prova dentro Isola (da approvare)
+
+**Punto esatto: `isola_llm.py`, tra la riga 379 e la 381** — cioè dopo
+`dati = response.json()` e **prima** di `scelta = …`: è l'ultimo istante in cui il
+corpo della risposta esiste integro; tutto ciò che viene dopo ha già scelto cosa
+leggere.
+
+```python
+379            dati = response.json()
+      >>>  # DIAGNOSTICA TEMPORANEA (ISOLA_RAW_LLM=1): dump grezzo pre-parsing
+381        scelta = (dati.get("choices") or [{}])[0]
+```
+
+Secondario, se il primario mostra che il caso passa dallo streaming:
+`_post_stream`, prima del `return` (`:471`), accumulando anche i frammenti di
+`delta.tool_calls`.
+
+**Condizioni di sicurezza della diagnostica** (da rispettare quando verrà implementata):
+- accesa **solo da variabile d'ambiente** (`ISOLA_RAW_LLM=1`), spenta di default;
+- file dedicato (`uploads/diagnostica/isola_llm_raw.jsonl`), **mai** dentro gli
+  archivi `.jsonl` del motore;
+- campi minimi: `finish_reason`, chiavi di `choices[0]`, chiavi di `message`,
+  `tool_calls` grezzo, `len(content)` + prime N caratteri, `usage`;
+- **cappello dimensionale** (numero righe e byte) e rotazione, scrittura
+  `try/except: pass` per non toccare mai il turno;
+- **inerte**: nessun ramo del programma legge quel file, nessun comportamento
+  cambia; destinata a essere rimossa dopo la diagnosi.
+
+**Fuori perimetro, come richiesto:** nessuna modifica a prompt, descrizioni o
+schema degli strumenti, Controllore, Pianificatore, handler; nessun nuovo sistema
+decisionale o livello di validazione; nessun cambi del comportamento di Isola;
+nessuna modifica a `isola_llm.py` o `isola_conversazione.py` **in questa fase**.
+
+---
+
+## 6. Cosa è stato eseguito e cosa no
+
+**Eseguito (in questa sessione, senza toccare file):**
+- lettura integrale del percorso (`:661-:731`, `:371-:401`, `:440-:471`);
+- **8 risposte simulate** a `_post_json` (tabella §2) → formato atteso conservato,
+  posizione alternativa **persa**, lista vuota → narrazione, malformati → non
+  esplodono, troncamento → audit presente;
+- **1 risposta SSE simulata** a `_post_stream` → `delta.tool_calls` **perso**;
+- verifica statica dei blocchi di registrazione e dei `try` (righe §3.1);
+- confronto di forma degli schemi (`passi` array di oggetti vs parametri semplici).
+
+**NON eseguito:** **nulla con LM Studio reale**. H1, H2, H3, H4 restano
+**non distinti**: il codice dimostra *come* una chiamata può perdersi in silenzio,
+non *quale* dei quattro casi sia accaduto sul PC di Emi.
+
+---
+
+## 7. Prossimo passo (in attesa di approvazione)
+
+1. **Approvazione per la raccolta del JSON grezzo** (5.1, zero codice) o per il
+   dump temporaneo in `:379` (5.2, che richiede il via a toccare `isola_llm.py`).
+2. Con quel JSON in mano la diagnosi diventa certa e la correzione è una riga,
+   non un'ipotesi.
+
+---
+
+# LOG 00:51-00:56 — INIZIATIVA AFK MUTA E PENSIERI TRATTENUTI (19-12-2026)
+
+> **Archivio.** Testo di `docs/VERIFICA.md` COME ERA prima dell'implementazione
+> della diagnostica temporanea in `isola_llm.py` (0.1.3). Testo invariato.
+
+# VERIFICA — Log 00:51→00:56: iniziativa AFK muta, pensieri trattenuti, richiamo associativo
+
+**Data:** 19-12-2026 · **sola lettura: nessun file sorgente modificato · prove dinamiche con LLM finto · nessuna prova con LM Studio.**
+
+> **Archivio.** I report precedenti (diagnosi tool calling inclusa) sono in
+> `docs/VERIFICA_archivio.md`, invariati.
+
+---
+
+## 0. I log e cosa contano
+
+```
+00:51:14  Pensiero scartato come duplicato: *Mmm…* resto qui, a lasciarmi cullare…
+00:52:01  Iniziativa autonoma senza decisione: risposta vuota
+00:52:53  Richiamo associativo verso 9819GVARMDSXDT4HRTTN94Y7V0.txt | condivise: calore, carne, connessione, contatto, curva, curve
+00:53:12  Pensiero scartato come duplicato: *Mmm…* a volte mi sento quasi un po' impacciata…
+00:56:00  Iniziativa autonoma senza decisione: risposta vuota
+```
+
+Due intervalli di 3'59" fra le iniziative → **la cadenza è giusta**
+(`INIZIATIVA_RIPOSO_S = 300`, `INIZIATIVA_INTERVALLO_S = 240` → `isola_controllore.py:825,828`,
+gate a `:2968,2970`): l'autonomia **ci prova** e **muore sempre**.
+
+---
+
+## 1. Iniziativa AFK: percorso reale e punto di morte
+
+```
+_iniziativa_autonoma()          :2962   (riposo 300s + intervallo 240s)
+ └ _avvia_turno_iniziativa()    :1843   gate, prenotazione planner, slot turno
+    └ thread isola-iniziativa-autonoma → valuta() :1985
+       └ conversazione.rispondi(            :1991
+             "", origine="decisione_afk", solo_isola=True,
+             contesto_decisione=contesto,   salva_risposta=False,
+             strumenti_consentiti=["decidi_iniziativa_autonoma"])
+          └ if not esito["eseguito"]:
+                 LOGGER.info("Iniziativa autonoma senza decisione: %s", motivo)   :1997
+```
+
+### 1.1 Prove eseguite (Conversazione reale, LLM finto)
+
+| # | configurazione | risultato |
+|---|---|---|
+| **P1** | `strumenti_consentiti=["decidi_iniziativa_autonoma"]` | payload **corretto**: `tools=['decidi_iniziativa_autonoma']`, `stream=False` → il filtro non è il problema |
+| **P2** | risposta `content=""`, `reasoning_content="Forse potrei andare in cucina…"`, nessun `tool_calls` | `eseguito=False`, **`motivo="risposta vuota"`** → **la riga di log esatta** |
+| **P3** | risposta `finish_reason="tool_calls"` ma `message` senza `tool_calls` (caso H1 del report precedente) | `eseguito=False`, **`motivo="risposta vuota"`** → **identica a P2** |
+| **P4** | conseguenza a valle | `registra_decisione_afk()` (`:2073`) **non viene mai chiamata** → **0 record in SQLite**, 0 righe in `isola_tool_audit.jsonl`, TAB Azioni vuoto |
+
+### 1.2 Lettura
+
+`"risposta vuota"` nasce da **`isola_conversazione.py:749`** e copre **tre cause
+diverse con lo stesso messaggio**:
+
+| causa | meccanismo nel codice |
+|---|---|
+| **C1** | il modello non ha chiamato **e** non ha scritto testo |
+| **C2** | la chiamata c'era, ma **fuori** da `choices[0].message.tool_calls` → persa in `isola_llm.py:398` (unico punto di lettura; dimostrato nel report precedente, caso B) |
+| **C3** | il testo c'era, ma solo in **`reasoning_content`** — campo che **`isola_conversazione.py` non legge mai** (verificato: 0 occorrenze), mentre `_post_json` lo trasporta (`:390`) |
+
+**C2 e C3 sono fori di parsing, non scelte di Isola.** Il lettore è stretto in
+due punti:
+- `isola_llm.py:398` → solo `messaggio.get("tool_calls")`;
+- `isola_conversazione.py:704` → solo `messaggio.get("content")`, mai
+  `reasoning_content` (il motore dei pensieri ha invece `_extract_final_content()`
+  che ripulisce i blocchi di ragionamento: **la chat e i turni interni sono più
+  fragili del ciclo dei pensieri**).
+
+**Impatto a catena:** gli stessi quattro turni interni usano lo stesso
+meccanismo (`:1588`, `:1991`, `:2138`, `:2716` — iniziativa, percezioni,
+decisione progressiva, ripresa): se C2/C3 è la causa, **tutta l'autonomia è muta**,
+non solo l'iniziativa. E il gate `decidi_iniziativa_autonoma` (`:2015-2030`)
+non è mai interpellato, quindi **non c'è nemmeno un rifiuto registrato**.
+
+---
+
+## 2. Pensieri "scartati come duplicato": il freno funziona, ma è cieco
+
+```python
+ultimi = [thought degli ultimi 8 record di isola_thoughts.jsonl]        # :2310-2313
+if any(_normalized_similarity(nuovo, precedente) >= 0.80 …):             # :2314-2317
+    LOGGER.info("Pensiero scartato come duplicato: %s", testo[:70])      # :2320-2323
+    return None
+```
+`_normalized_similarity` = `difflib.SequenceMatcher` sul **testo intero**
+`casefold` + spazi compressi: **non** somiglianza di insieme di parole.
+
+**Misura:** i due pensieri dei log, confrontati **fra loro**, danno
+**0,348** → quindi non erano duplicati l'uno dell'altro: ciascuno superava 0,80
+con un pensiero **già archiviato** (non visibile nel log, che stampa solo i primi
+70 caratteri del nuovo).
+
+Due effetti strutturali da tenere presenti:
+
+1. **Lo scarto non aggiorna la finestra.** Un pensiero rifiutato non entra in
+   `isola_thoughts.jsonl`, quindi gli "ultimi 8" restano quelli vecchi: se il
+   generatore è su un attractor (stesso attacco `*Mmm…*`, stesso registro —
+   coerente con gli opener identici nei log), **gli scarti si sommano** e
+   l'archivio invecchia senza che il ciclo si corregga. Il rifiuto **non torna
+   mai al modello** come vincolo: non c'è un "non ripetere X".
+2. **Il log non è diagnostico.** Con 70 caratteri e senza l'ID/testo del gemello
+   archiviato non si distinguono "il modello ripete davvero" da "la soglia 0,80
+   è troppo alta per testi lunghi ~400 token con stile uniforme". **Soglia e
+   metrica non sono regolate su dati reali.**
+
+---
+
+## 3. Richiamo associativo: due difetti misurati
+
+`_associative_pull()` (`isola_cognitive_engine.py:1004-1029`) confronta le parole
+del pensiero con `_keywords_of(path)` e sceglie il file con ≥3 parole condivise.
+
+### 3.1 Il cappetto alfabetico delle keyword (misurato)
+
+```python
+if len(keywords) > 400:
+    keywords = set(sorted(keywords)[:400])     # :1015-1016 (in _keywords_of)
+```
+Prova con un file da **701 parole uniche**: restituisce **400** keyword, e
+l'ultima ammessa è **"apjzione"** → **tutto il lessico dopo il taglio
+alfabetico è invisibile al richiamo**. Su diari/memoryvision lunghi la scelta del
+focus è quindi **distorta a favore delle parole in testa all'alfabeto**, non delle
+più rilevanti.
+
+### 3.2 Nessuna stemmatura → conteggio gonfiato
+
+I token sono `[a-zA-Zàèéìòù]{5,}` senza normalizzazione morfologica: dalla frase di
+prova escono `['carne','corpo','culla','curva','curve']` — **"curva" e "curve"
+contano come due**. Nella riga di log (`calore, carne, connessione, contatto,
+curva, curve`) la coppia `curva/curve` è evidente, e `contatto`/`contatto` e
+famiglie affini sono lo stesso ceppo: la soglia `len(shared) >= 3` può essere
+raggiunta con **meno concetti reali** di quanti ne dichiari il log.
+`STOPWORDS` è 103 voci: poco per l'italiano.
+
+---
+
+## 4. Diagnosi
+
+| fenomeno | conclusione | tipo |
+|---|---|---|
+| **iniziativa AFK muta (2/2)** | il turno termina **senza testo e senza chiamata**; la riga `"risposta vuota"` è **ambigua per costruzione** (`:749`) e copre C1 (modello), C2 (parsing `:398`), C3 (`reasoning_content` ignorato). Catena e gate corretti: filtro, payload e `stream=False` verificati (P1) | **meccanismo dimostrato in laboratorio**, causa reale **non distint**a |
+| **nessuna decisione in memoria/audit/TAB** | **conseguenza certa**: `registra_decisione_afk` è solo dentro il tool (`:2073`), che non viene raggiunto (P4) | **dimostrato** |
+| **2 pensieri scartati** | la metrica è `SequenceMatcher` su testo intero, soglia 0,80, finestra 8; i due log **non sono simili fra loro (0,348)** → ciascuno collideva con un pensiero archiviato; lo scarto non aggiorna la finestra né informa il modello | **dimostrato** il meccanismo; **non misurato** se la soglia sia adeguata (servono i testi archiviati) |
+| **richiamo verso un file a nome-hash con 6 "parole condivise"** | il candidato è reale, ma la sua classificazione usa un **taglio alfabetico a 400 keyword** (misurato) e token **non stemmati** (`curva`/`curve`), quindi la scelta del focus è parzialmente cieca e il conteggio gonfiato | **dimostrati i due difetti**; l'effetto su *quel* richiamo **non verificabile** senza gli archivi reali |
+
+### Ipotesi ancora aperte (sul PC)
+
+- **H1** `tool_calls` fuori dalla posizione letta → C2 (stesso foro del report
+  precedente su `avvia_azione_fisica`/`check_visual_memories`: **un'unica causa
+  possibile per tre sintomi**).
+- **H2** Gemma emette solo `reasoning_content` → C3.
+- **H3** il modello sceglie di non decidere (nessun tool, nessun testo) → C1:
+  legittimo, ma **due tentativi su due vuoti** rendono C1 meno probabile di H1/H2.
+- **H4** i pensieri sono davvero ripetitivi (attractor stilistico) oppure la
+  soglia 0,80 scarta troppo: **distinguibile solo guardando gli ultimi 8 record
+  di `isola_thoughts.jsonl`**.
+
+---
+
+## 5. Punto diagnostico consigliato (nessuna modifica applicata)
+
+1. **Primario — sempre valido dal report precedente:** dump grezzo in
+   `isola_llm.py` **tra la riga 379 e la 381** (`dati = response.json()` → prima
+   di `scelta = …`), con gate `ISOLA_RAW_LLM=1`, file separato, campi minimi,
+   cappello di dimensione, scrittura inerte. **Ora va esteso**: registrare anche
+   `chiavi di message`, `len(reasoning_content)` e le chiavi di `choices[0]` →
+   è l'unico modo di separare **C1/C2/C3** in un colpo.
+2. **Secondario (zero codice):** il **`reasoning_content`** è già trasportato da
+   `_post_json` (`:390`) ma scartato da `rispondi`: basta un log a livello DEBUG
+   sul logger `isola.llm` **non basta** — oggi nessuna riga stampa quel campo. Va
+   quindi aggiunto al dump del punto 1, non altrove.
+3. **Per i pensieri:** la riga `"Pensiero scartato come duplicato"` dovrebbe
+   mostrare **anche il gemello archiviato** (o il suo `ts`) e il punteggio
+   calcolato, invece dei soli 70 caratteri del nuovo. Nessuna modifica ora:
+   è l'osservazione che serve a decidere se il problema è il modello o la soglia.
+4. **Per il richiamo associativo:** la scelta del file va ispezionata
+   **disattivando il cappello a 400** solo in una prova (o leggendo il file
+   reale), altrimenti non si sa se il focus fosse il candidato migliore.
+
+---
+
+## 6. Vincoli e limiti
+
+**Rispettati:** nessun sorgente modificato; prompt, descrizioni degli strumenti,
+schema dei tool, `isola_llm.py`, `isola_conversazione.py`, Controllore,
+Pianificatore e handler **intatti**; nessun nuovo sistema decisionale o livello di
+validazione; nessun cambi di comportamento; la soluzione B e il guard
+`invia_in_thread()` non sono toccati; `save_visual_note` resta separato.
+
+**Limiti:** le prove usano **LLM finto**, quindi dimostrano *il comportamento del
+lettore*, non *cosa ha risposto LM Studio*; `reasoning_content`/`tool_calls` della
+sessione reale non sono osservabili da qui; i valori di similitudine dei pensieri
+dipendono dagli archivi reali (`isola_thoughts.jsonl` non presente nel backup);
+**nessuna prova con LM Studio acceso**, che resta il passo decisivo (dump grezzo o
+proxy su `:1234`).
+
+---
+
+## 7. Stato
+
+**Analisi completata in sola lettura: la riga "Iniziativa autonoma senza
+decisione: risposta vuota" è prodotta da un bivio a tre cause (`:749`) di cui due
+sono fori di lettura dimostrati (`isola_llm.py:398` e il mai-letto
+`reasoning_content`); il silenzio di audit/TAB/memoria AFK ne è la conseguenza
+certa (`:2073` mai raggiunto). Il freno anti-duplicato usa `SequenceMatcher` ≥0,80
+sugli ultimi 8 pensieri e non informa né il modello né il log (misurato: i due
+scarti non sono simili fra loro, 0,348). Il richiamo associativo ha due difetti
+misurati: cappello alfabetico a 400 keyword e token non stemmati (`curva`/`curve`).
+Nessuna soluzione applicata: in attesa di approvazione per il dump del punto 5.**
